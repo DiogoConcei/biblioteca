@@ -9,7 +9,7 @@ import TieInManager from '../services/content/TieInManager.ts';
 import { SerieInCollection } from '../../src/shared/types/collections.interfaces.ts';
 import { SerieEditForm } from '../../src/shared/types/series.interfaces.ts';
 
-import { TieIn, ComicTieIn } from '../types/comic.interfaces.ts';
+import { TieIn, ComicTieIn } from '../types/tieIn.interfaces.ts';
 import { APIResponse, Literatures } from '../types/electron-auxiliar.interfaces.ts';
 
 export default function seriesHandlers(ipcMain: IpcMain) {

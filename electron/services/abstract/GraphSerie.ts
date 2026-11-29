@@ -21,6 +21,8 @@ import {
   FailedItem,
   ProcessedChapterResult,
 } from '../../types/upload.interfaces.ts';
+import DownloadLock from '../persistence/DownloadLock.ts';
+import { DownloadBatchResult } from '../../types/electron-auxiliar.interfaces';
 
 export default abstract class GraphSerie<
   T extends graphSerie<C>,
@@ -282,37 +284,71 @@ export default abstract class GraphSerie<
     await this.storageManager.writeData(serie);
   }
 
-  async createMultipleChapters(dataPath: string, quantity: number) {
+  async createMultipleChapters(
+    dataPath: string,
+    chapterIds: number[],
+  ): Promise<DownloadBatchResult> {
     const serie = await this.storageManager.readSerieData<T>(dataPath);
 
-    if (!serie) {
-      throw new Error('Série não encontrada.');
-    }
+    if (!serie) throw new Error('Série não encontrada.');
+    if (!serie.chapters?.length) throw new Error('Serie não possui capitulos.');
 
-    if (!serie.chapters) {
-      throw new Error('Serie não possui capitulos.');
-    }
+    const wanted = new Set(chapterIds);
+    const found = serie.chapters.filter((c) => wanted.has(c.id));
+    const foundIds = new Set(found.map((c) => c.id));
 
-    const firstItem = serie.metadata.lastDownload;
-    const lastItem = Math.min(firstItem + quantity, serie.chapters.length);
+    const done: number[] = found
+      .filter((c) => c.isDownloaded === 'downloaded')
+      .map((c) => c.id);
+    const failed: number[] = chapterIds.filter((id) => !foundIds.has(id));
+    const pending = found.filter((c) => c.isDownloaded !== 'downloaded');
 
-    const chaptersToProcess = serie.chapters.filter(
-      (chapter) => chapter.id > firstItem && chapter.id <= lastItem,
+    const acquired = new Set(
+      DownloadLock.acquire(
+        dataPath,
+        pending.map((c) => c.id),
+      ),
     );
+    const busy = pending.filter((c) => !acquired.has(c.id)).map((c) => c.id);
+    const targets = pending.filter((c) => acquired.has(c.id));
 
-    if (!chaptersToProcess) {
-      throw new Error(`Intervalo de capitulos nao encontrado`);
+    try {
+      const results = await Promise.allSettled(
+        targets.map(async (chapter) => {
+          await this.generateChapter(serie.name, chapter);
+        }),
+      );
+
+      const succeeded: number[] = [];
+      results.forEach((result, index) => {
+        const id = targets[index].id;
+        if (result.status === 'fulfilled') {
+          succeeded.push(id);
+        } else {
+          failed.push(id);
+          console.error(`Falha ao baixar o capítulo ${id}:`, result.reason);
+        }
+      });
+
+      if (succeeded.length > 0) {
+        await DownloadLock.runExclusive(dataPath, async () => {
+          const fresh = (await this.storageManager.readSerieData<T>(dataPath)) ?? serie;
+          const ok = new Set(succeeded);
+
+          for (const chapter of fresh.chapters ?? []) {
+            if (ok.has(chapter.id)) chapter.isDownloaded = 'downloaded';
+          }
+
+          await this.storageManager.writeData(fresh);
+        });
+
+        done.push(...succeeded);
+      }
+    } finally {
+      DownloadLock.release(dataPath, [...acquired]);
     }
 
-    await Promise.all(
-      chaptersToProcess.map(async (chapter) => {
-        await this.generateChapter(serie.name, chapter);
-        chapter.isDownloaded = 'downloaded';
-      }),
-    );
-
-    serie.metadata.lastDownload = Math.max(...chaptersToProcess.map((c) => c.id));
-    await this.storageManager.writeData(serie);
+    return { done, failed, busy };
   }
 
   async save(serie: T): Promise<void> {

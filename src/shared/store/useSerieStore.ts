@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { TieIn } from '../../../electron/types/comic.interfaces';
+import { TieIn } from '../../../electron/types/tieIn.interfaces';
 
 import {
   Literatures,
@@ -63,7 +63,7 @@ const useSerieStore = create<UseSerieStore>((set, get) => ({
       if (!response.success || !response.data)
         throw new Error(response.error || 'Erro ao buscar série');
 
-      get().setSerie(response.data); // reaproveita setSerie (precisa de `get` no create)
+      get().setSerie(response.data);
       controlFetching(false, null);
     } catch (e) {
       if (requestId !== latestRequest) return;

@@ -2,7 +2,7 @@ import fse from 'fs-extra';
 import path from 'path';
 
 import { SerieData, SerieEditForm } from '../../src/shared/types/series.interfaces';
-import { TieIn } from '../types/comic.interfaces';
+import { TieIn } from '../types/tieIn.interfaces';
 import { ProcessedUploadResult, ChapterData } from '../types/upload.interfaces';
 import {
   graphSerie,

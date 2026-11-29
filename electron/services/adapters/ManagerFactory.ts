@@ -1,8 +1,12 @@
 import { LiteratureForm, SerieForm } from '../../../src/shared/types/series.interfaces';
+import { DownloadBatchResult } from '../../types/electron-auxiliar.interfaces';
 
 export interface ChapterManager {
   createChapterById(dataPath: string, chapterId: number): Promise<void>;
-  createMultipleChapters(dataPath: string, quantity: number): Promise<void>;
+  createMultipleChapters(
+    dataPath: string,
+    chapterIds: number[],
+  ): Promise<DownloadBatchResult>;
   deleteChapterById(dataPath: string, chapterId: number): Promise<void>;
   createSerie(serie: SerieForm): Promise<void>;
 }

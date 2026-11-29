@@ -21,7 +21,7 @@ import {
 } from '../../src/shared/types/collections.interfaces.ts';
 import { LastReadResult, SerieHistoryEntry } from '../types/history.interfaces.ts';
 import ImageManager from '../services/processing/ImageManager.ts';
-import { TieIn } from '../types/comic.interfaces.ts';
+import { TieIn } from '../types/tieIn.interfaces.ts';
 import { MediaContent } from '../types/media.interfaces.ts';
 
 export default function chaptersHandlers(ipcMain: IpcMain) {

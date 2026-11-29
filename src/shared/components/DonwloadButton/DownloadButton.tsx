@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 
 import useDownload from '@/shared/hooks/useDownload';
-import { useUIStore } from '@/shared/store/useUIStore';
 import useClickOutside from '@/shared/hooks/useClickOutside';
 import useSerieStore from '@/shared/store/useSerieStore';
 import styles from './DownloadButton.module.scss';
@@ -10,46 +9,47 @@ import styles from './DownloadButton.module.scss';
 const BASE_OPTIONS = [1, 5, 10, 20, 25];
 
 export default function DownloadButton() {
-  const serie = useSerieStore((state) => state.serie);
   const chapters = useSerieStore((state) => state.chapters);
-  const updateChapter = useSerieStore((state) => state.updateChapter);
-  const setError = useUIStore((state) => state.setError);
   const { downloadMultipleChapters } = useDownload();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
   const containerRef = useClickOutside<HTMLDivElement>(() => setIsOpen(false), isOpen);
 
-  const startIndex = serie?.metadata.lastDownload ?? 0;
-  const remaining = Math.max(chapters.length - startIndex, 0);
+  const pending = useMemo(
+    () =>
+      [...chapters]
+        .sort((a, b) => a.order - b.order)
+        .filter(
+          (c) => c.isDownloaded !== 'downloaded' && c.isDownloaded !== 'downloading',
+        ),
+    [chapters],
+  );
+
+  const isDownloading = useMemo(
+    () => chapters.some((c) => c.isDownloaded === 'downloading'),
+    [chapters],
+  );
+
+  const remaining = pending.length;
   const options =
     remaining > 0 ? [...BASE_OPTIONS.filter((q) => q < remaining), remaining] : [];
 
-  const setStatus = (list: typeof chapters, status: string) =>
-    list.forEach((c) => updateChapter(c.id, 'isDownloaded', status));
-
   const onSelect = async (quantity: number) => {
-    const target = chapters.slice(startIndex, startIndex + quantity);
-
     setIsOpen(false);
-    setIsDownloading(true);
-    setStatus(target, 'downloading');
-
-    const response = await downloadMultipleChapters(quantity);
-
-    if (response) {
-      setStatus(target, 'downloaded');
-    } else {
-      setStatus(target, 'not_downloaded');
-      setError('Falha ao baixar capítulos');
-    }
-    setIsDownloading(false);
+    const ids = pending.slice(0, quantity).map((c) => c.id);
+    await downloadMultipleChapters(ids);
   };
 
   const labelFor = (quantity: number) =>
     quantity === remaining && remaining > 1
       ? `Todos (${quantity})`
       : `${quantity} ${quantity === 1 ? 'capítulo' : 'capítulos'}`;
+
+  const title = isDownloading
+    ? 'Download em andamento'
+    : remaining === 0
+      ? 'Tudo já foi baixado'
+      : undefined;
 
   return (
     <div className={styles.wrapper} ref={containerRef}>
@@ -60,7 +60,7 @@ export default function DownloadButton() {
         disabled={remaining === 0 || isDownloading}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        title={remaining === 0 ? 'Tudo já foi baixado' : undefined}
+        title={title}
       >
         <Download size={18} />
         {isDownloading ? 'Baixando...' : 'Download'}

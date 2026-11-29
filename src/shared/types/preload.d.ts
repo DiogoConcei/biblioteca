@@ -233,8 +233,8 @@ declare global {
 
         multipleDownload: (
           dataPath: string,
-          quantity: number,
-        ) => Promise<APIResponse<void>>;
+          chapterIds: number[],
+        ) => Promise<APIResponse<DownloadBatchResult>>;
 
         readingDownload: (
           serieName: string,

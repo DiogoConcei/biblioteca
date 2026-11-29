@@ -12,6 +12,12 @@ import {
 export type LiteratureChapter = ComicEdition | MangaChapter | BookChapter;
 export type PathKind = 'serie' | 'chapter' | 'tie-in' | 'invalid';
 
+export interface DownloadBatchResult {
+  done: number[];
+  failed: number[];
+  busy: number[];
+}
+
 export enum LiteratureForm {
   MANGA = 'Manga',
   COMIC = 'Quadrinho',

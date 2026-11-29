@@ -9,7 +9,7 @@ import TieInManager from '../services/content/TieInManager';
 import ComicManager from '../services/content/ComicManager';
 import MangaManager from '../services/content/MangaManager';
 import ManagerFactory from '../services/adapters/ManagerFactory';
-import { APIResponse } from '../types/electron-auxiliar.interfaces';
+import { APIResponse, DownloadBatchResult } from '../types/electron-auxiliar.interfaces';
 
 export default function downloadHandlers(ipcMain: IpcMain) {
   const validationManager = new ValidationManager();
@@ -90,15 +90,22 @@ export default function downloadHandlers(ipcMain: IpcMain) {
 
   ipcMain.handle(
     'donwload:multiple',
-    async (_event, dataPath: string, quantity: number): Promise<APIResponse<void>> => {
+    async (
+      _event,
+      dataPath: string,
+      chapterIds: number[],
+    ): Promise<APIResponse<DownloadBatchResult>> => {
       try {
         const literatureForm = fileManager.foundLiteratureForm(dataPath);
         const manager = ManagerFactory.get(literatureForm);
-        await manager.createMultipleChapters(dataPath, quantity);
+        const data: DownloadBatchResult = await manager.createMultipleChapters(
+          dataPath,
+          chapterIds,
+        );
 
-        return { success: true };
+        return { success: true, data };
       } catch (e) {
-        console.error('Falha em baixar multiplos capitulos');
+        console.error('Falha em baixar multiplos capitulos', e);
         return { success: false, error: String(e) };
       }
     },

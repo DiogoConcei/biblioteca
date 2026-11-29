@@ -261,11 +261,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('download:delete', dataPath, chapter_id),
 
-    multipleDownload: async (
-      dataPath: string,
-      quantity: number,
-    ): Promise<APIResponse<void>> =>
-      ipcRenderer.invoke('donwload:multiple', dataPath, quantity),
+    multipleDownload: (dataPath: string, chapterIds: number[]) =>
+      ipcRenderer.invoke('donwload:multiple', dataPath, chapterIds),
 
     readingDownload: async (
       serieName: string,
