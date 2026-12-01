@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Chapter } from '@/features/libraryBrowser/types/chapter.interfaces';
-import { TieIn, ComicTieIn } from '../../../electron/types/comic.interfaces';
-
+import { TieIn, ComicTieIn } from '../../../electron/types/tieIn.interfaces';
 import { useUIStore } from '../store/useUIStore';
 import useSerieStore, { StoreSerie } from '../store/useSerieStore';
 import {

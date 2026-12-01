@@ -1,6 +1,7 @@
 import {
   APIResponse,
   LiteratureChapter,
+  CHAPTER_BUSY,
 } from '../../../electron/types/electron-auxiliar.interfaces';
 import useSerieStore from '../store/useSerieStore';
 import { DownloadStatus } from '../types/components.interfaces';
@@ -39,7 +40,12 @@ export default function useDownload() {
         serie.dataPath,
         chapter.id,
       );
-      if (!res.success) throw new Error();
+
+      if (!res.success) {
+        setStatus([chapter.id], 'downloaded');
+        if (res.error !== CHAPTER_BUSY) setError('Falha ao remover o capítulo');
+        return false;
+      }
 
       setStatus([chapter.id], 'not_downloaded');
       return true;
@@ -62,7 +68,13 @@ export default function useDownload() {
         chapter.id,
       );
       const ok = typeof res === 'boolean' ? res : !!res?.success;
-      if (!ok) throw new Error();
+
+      if (!ok) {
+        setStatus([chapter.id], 'not_downloaded');
+        const busy = typeof res !== 'boolean' && res?.error === CHAPTER_BUSY;
+        if (!busy) setError('Falha ao baixar capítulo');
+        return false;
+      }
 
       setStatus([chapter.id], 'downloaded');
       return true;
@@ -92,7 +104,7 @@ export default function useDownload() {
         );
 
       if (!response.success) {
-        setError('Falha ao baixar capítulo');
+        if (response.error !== CHAPTER_BUSY) setError('Falha ao baixar capítulo');
         updateChapter(readingChapter.id, 'isDownloaded', 'not_downloaded');
         return false;
       }

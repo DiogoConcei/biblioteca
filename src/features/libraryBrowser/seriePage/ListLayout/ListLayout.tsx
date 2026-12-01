@@ -1,42 +1,36 @@
-import { useMemo, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Tag, Book } from 'lucide-react';
+import { useMemo } from 'react';
+import { MAX_SHELF, progressPercent } from '../../constants/list-layout';
+import { sortedFavorites } from '@/features/libraryBrowser/utils/layout-utils';
 import { Link } from 'react-router-dom';
+import { splitShelf } from '@/features/libraryBrowser/utils/layout-utils';
 import { StoreSerie } from '@/shared/store/useSerieStore';
 import { useCollectionStore } from '@/shared/store/useCollectionStore';
 import useImage from '@/shared/hooks/useImage';
 import useHistory from '@/shared/hooks/useHistory';
-import ListView from '../ListView/ListView';
-import QuicklyFavorite from '../QuicklyFavorite/QuicklyFavorite';
-import QuicklyRating from '../QuicklyRating/QuicklyRating';
-import QuicklyCollections from '../QuicklyCollections/QuicklyCollections';
+import ListView from '../../components/ListView/ListView';
+import QuicklyFavorite from '../../components/QuicklyFavorite/QuicklyFavorite';
+import QuicklyRating from '../../components/QuicklyRating/QuicklyRating';
+import QuicklyCollections from '../../components/QuicklyCollections/QuicklyCollections';
 import styles from './ListLayout.module.scss';
-
-const progressPercent = (read: number, total: number) =>
-  total > 0 ? Math.min(100, Math.round((read / total) * 100)) : 0;
-
-const MAX_SHELF = 6;
 
 export default function ListLayout({ serie }: { serie: StoreSerie }) {
   const { previewSrc: bgSrc, loadExistingImage } = useImage();
+  const { recentSeries: recents = [] } = useHistory();
+  const favoriteCollection = useCollectionStore((s) =>
+    s.collections.find((c) => c.name === 'Favoritos'),
+  );
 
-  // const tags = [...serie.tags].sort((a, b) => a.localeCompare(b)).slice(0, 3);
+  const favs = useMemo(
+    () => sortedFavorites(favoriteCollection?.series ?? []),
+    [favoriteCollection],
+  );
+  const { visible: visibleFavs, hiddenCount: hiddenFavs } = splitShelf(favs, MAX_SHELF);
 
   useEffect(() => {
     loadExistingImage(serie.backgroundImage ?? '');
   }, [serie.backgroundImage, loadExistingImage]);
-
-  const favorites = useCollectionStore((s) =>
-    s.collections.find((c) => c.name === 'Favoritos'),
-  );
-  const { recentSeries } = useHistory();
-
-  const favs = useMemo(
-    () => [...(favorites?.series ?? [])].sort((a, b) => a.name.localeCompare(b.name)),
-    [favorites],
-  );
-  const visibleFavs = favs.length > MAX_SHELF ? favs.slice(0, MAX_SHELF - 1) : favs;
-  const hiddenFavs = favs.length - visibleFavs.length;
-  const recents = recentSeries ?? [];
 
   const pageStyle = bgSrc
     ? ({ '--bg-image': `url("${bgSrc}")` } as React.CSSProperties)

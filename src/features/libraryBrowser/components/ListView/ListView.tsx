@@ -25,7 +25,7 @@ import styles from './ListView.module.scss';
 import DownloadButton from '@/shared/components/DonwloadButton/DownloadButton';
 import ContinueButton from '../ContinueButton/ContinueButton';
 import { Chapter, Filter } from '../../types/chapter.interfaces';
-import { isRecent, subtitleOf, formatChapterNumber } from '../../utils/chapterUtils';
+import { isRecent, subtitleOf, formatChapterNumber } from '../../utils/chapter-utils';
 import { MAX_NEW_BADGES, PAGE_SIZE, FILTERS } from '../../constants/chapterConstants';
 
 export default function ListView({ literatureForm }: { literatureForm: LiteratureForm }) {
@@ -42,7 +42,7 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [ascending, setAscending] = useState(true);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
-
+  const [highlightedId, setHighlightedId] = useState<number | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [jumpValue, setJumpValue] = useState('');
   const [jumpError, setJumpError] = useState(false);
@@ -120,11 +120,21 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
     if (pendingJump === null || filter !== 'all') return;
 
     const index = visible.findIndex((c) => c.chapterNumber?.value === pendingJump);
-    if (index >= 0) handlePage(Math.floor(index / PAGE_SIZE) + 1);
-    else setJumpError(true);
+    if (index >= 0) {
+      handlePage(Math.floor(index / PAGE_SIZE) + 1);
+      setHighlightedId(visible[index].id);
+    } else {
+      setJumpError(true);
+    }
 
     setPendingJump(null);
   }, [pendingJump, filter, visible, handlePage]);
+
+  useEffect(() => {
+    if (highlightedId === null) return;
+    const timer = setTimeout(() => setHighlightedId(null), 2000);
+    return () => clearTimeout(timer);
+  }, [highlightedId]);
 
   const toggleOrder = () => {
     setAscending((prev) => !prev);
@@ -146,6 +156,7 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
     }
 
     setJumpError(false);
+    setHighlightedId(null);
     setFilter('all');
     setPendingJump(value);
   };
@@ -260,6 +271,7 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
                 className={styles.row}
                 data-read={chapter.isRead}
                 data-next={isNext}
+                data-highlight={chapter.id === highlightedId}
               >
                 <button
                   type="button"

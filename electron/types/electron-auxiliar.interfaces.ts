@@ -9,6 +9,8 @@ import {
   PrivacyStatus,
 } from '../../src/shared/types/series.interfaces';
 
+export const CHAPTER_BUSY = 'CHAPTER_BUSY';
+
 export type LiteratureChapter = ComicEdition | MangaChapter | BookChapter;
 export type PathKind = 'serie' | 'chapter' | 'tie-in' | 'invalid';
 

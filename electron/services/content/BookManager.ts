@@ -4,62 +4,45 @@ import fse from 'fs-extra';
 import FileManager from '../FileManager';
 import StorageManagerInstance from '../StorageManager';
 import CollectionManager from './CollectionManager';
-import { Book, BookChapter } from '../../types/book.interfaces';
 import GraphSerie from '../abstract/GraphSerie';
 import ImageManager from '../processing/ImageManager';
-
-import { LiteratureForm } from '../../../src/shared/types/series.interfaces';
-import { SerieForm } from '../../../src/shared/types/series.interfaces';
-import PdfManager from '../processing/PdfManager';
+import { Book, BookChapter } from '../../types/book.interfaces';
+import { LiteratureForm, SerieForm } from '../../../src/shared/types/series.interfaces';
 import ArchiveManager from '../processing/ArchiveManager';
+import PdfManager from '../processing/PdfManager';
 
-/**
- * BookManager - Gerencia literaturas (Livros) de forma desacoplada.
- */
+const BOOK_EXTENSION = /\.(pdf|epub)$/i;
+
 export default class BookManager extends GraphSerie<Book, BookChapter> {
+  protected archiveManager: ArchiveManager = new ArchiveManager();
+  protected pdfManager: PdfManager = new PdfManager();
   protected readonly fileManager: FileManager = new FileManager();
   protected readonly storageManager = StorageManagerInstance;
   protected readonly collectionManager: CollectionManager = new CollectionManager();
   protected readonly imageManager: ImageManager = new ImageManager();
-  protected readonly pdfManager: PdfManager = new PdfManager();
-  protected readonly archiveManager: ArchiveManager = new ArchiveManager();
-
-  constructor() {
-    super();
-  }
-
-  /**
-   * Implementação dos métodos abstratos de GraphSerie
-   */
 
   async orderChapters(filesPath: string[]): Promise<string[]> {
-    // Ordena os arquivos alfabeticamente/numéricamente
-    return filesPath.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return [...filesPath].sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true }),
+    );
   }
 
-  mountEmptyChapter(serieName: string, fileName: string): BookChapter {
-    const nameWithoutExt = path.basename(fileName, path.extname(fileName));
-    const createdAt = new Date().toISOString();
+  mountEmptyChapter(serieName: string, filePath: string): BookChapter {
+    const name = path.basename(filePath, path.extname(filePath));
 
     return {
       id: 0,
       order: 1.0,
-      chapterNumber: {
-        label: '',
-        value: 0,
-      },
-      serieName: serieName,
-      name: nameWithoutExt,
-      sanitizedName: this.fileManager.sanitizeFilename(nameWithoutExt),
-      archivesPath: fileName,
-      chapterPath: fileName,
-      createdAt,
+      chapterNumber: { label: '', value: 0 },
+      serieName,
+      name,
+      sanitizedName: this.fileManager.sanitizeFilename(name),
+      archivesPath: filePath,
+      chapterPath: filePath,
+      createdAt: new Date().toISOString(),
       isRead: false,
       isDownloaded: 'downloaded',
-      page: {
-        lastPageRead: 0,
-        favoritePage: 0,
-      },
+      page: { lastPageRead: 0, favoritePage: 0 },
     };
   }
 
@@ -67,95 +50,91 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
     return chapter;
   }
 
-  /**
-   * Processa os dados da série para livros.
-   * Diferente de mangás, livros podem ser um arquivo único ou uma pasta de arquivos (PDF/EPUB).
-   */
   async processSerieData(serie: SerieForm): Promise<Book> {
-    const nextId = await this.consumeNextSerieId();
+    const files = await this.findBookFiles(serie.oldPath);
+    const id = await this.consumeNextSerieId();
 
-    let bookFiles: string[] = [];
-    const stats = await fse.stat(serie.oldPath);
+    const chapters = files.map((filePath, index) => {
+      const position = index + 1;
 
-    if (stats.isFile()) {
-      // Se for um arquivo direto, verifica a extensão
-      if (/\.(pdf|epub)$/i.test(serie.oldPath)) {
-        bookFiles = [serie.oldPath];
-      }
-    } else {
-      // Se for um diretório, busca arquivos PDF/EPUB dentro
-      const files = await this.fileManager.foundFiles(serie.oldPath);
-      bookFiles = files.filter((f) => /\.(pdf|epub)$/i.test(f));
-    }
-
-    if (bookFiles.length === 0) {
-      throw new Error('Nenhum arquivo PDF ou EPUB encontrado no caminho selecionado.');
-    }
-
-    const orderedFiles = await this.orderChapters(bookFiles);
-
-    // Monta os capítulos (cada arquivo é um capítulo)
-    const chapters: BookChapter[] = orderedFiles.map((filePath, idx) => {
-      const ch = this.mountEmptyChapter(serie.name, filePath);
-      ch.id = idx + 1;
-      return ch;
+      return {
+        ...this.mountEmptyChapter(serie.name, filePath),
+        id: position,
+        order: position,
+        chapterNumber: { label: String(position), value: position },
+      };
     });
 
-    // Monta o objeto final da série utilizando a interface Book
-    const bookData: Book = {
-      id: nextId,
-      backgroundGallery: '',
+    return this.mountEmptyBook(serie, id, chapters);
+  }
+
+  // O capítulo de um livro é o próprio arquivo: não há nada para extrair.
+  protected async generateChapter(
+    _serieName: string,
+    chapter: BookChapter,
+  ): Promise<void> {
+    chapter.chapterPath = chapter.archivesPath;
+    chapter.isDownloaded = 'downloaded';
+  }
+
+  private async findBookFiles(sourcePath: string): Promise<string[]> {
+    const stats = await fse.stat(sourcePath);
+
+    const candidates = stats.isFile()
+      ? [sourcePath]
+      : (await fse.readdir(sourcePath)).map((name) => path.join(sourcePath, name));
+
+    const books = candidates.filter((file) => BOOK_EXTENSION.test(file));
+
+    if (books.length === 0) {
+      throw new Error(`Nenhum PDF ou EPUB encontrado em "${sourcePath}".`);
+    }
+
+    return this.orderChapters(books);
+  }
+
+  private mountEmptyBook(serie: SerieForm, id: number, chapters: BookChapter[]): Book {
+    const now = new Date().toISOString();
+    const gallery = path.join(this.gallery, serie.name);
+
+    return {
+      id,
       name: serie.name,
       sanitizedName: serie.sanitizedName,
       archivesPath: path.join(this.userLibrary, serie.name),
       chaptersPath: serie.oldPath,
       dataPath: path.join(this.booksData, `${serie.name}.json`),
-      serieGallery: path.join(this.gallery, `${serie.name}`),
-      coverGallery: path.join(this.gallery, `${serie.name}`, `covers`),
-      pagesGallery: path.join(this.gallery, `${serie.name}`, `pages`),
+      serieGallery: gallery,
+      coverGallery: path.join(gallery, 'covers'),
+      pagesGallery: path.join(gallery, 'pages'),
+      backgroundGallery: '',
       description: serie.description ?? '',
       backgroundImage: serie.backgroundImage ?? '',
       coverImage: serie.cover_path,
-      totalChapters: chapters.length,
       genre: serie.genre,
       author: serie.author,
       language: serie.language,
       literatureForm: LiteratureForm.BOOK,
+      totalChapters: chapters.length,
       chaptersRead: 0,
-      readingData: {
-        lastChapterId: 1,
-        lastReadAt: new Date().toISOString(),
-      },
+      readingData: { lastChapterId: 1, lastReadAt: now },
       chapters,
       metadata: {
         status: serie.readingStatus,
         collections: serie.collections,
         recommendedBy: '',
         originalOwner: '',
-        lastDownload: Date.now(),
+        lastDownload: 0,
         rating: 0,
         isFavorite: serie.collections.includes('Favoritos'),
         privacy: serie.privacy,
         autoBackup: serie.autoBackup,
         viewMode: serie.viewMode,
       },
-      createdAt: new Date().toISOString(),
-      deletedAt: '',
       tags: serie.tags,
       comments: [],
+      createdAt: now,
+      deletedAt: '',
     };
-
-    return bookData;
-  }
-
-  /**
-   * Sobrescrevemos generateChapter para evitar a extração de imagens em livros.
-   * Livros literários (PDF/EPUB) são lidos diretamente pelos visualizadores específicos.
-   */
-  protected async generateChapter(chapter: BookChapter) {
-    // Para livros, o capítulo É o arquivo original (PDF/EPUB).
-    // Garantimos que o chapterPath aponte para o arquivo físico.
-    chapter.chapterPath = chapter.archivesPath;
-    chapter.isDownloaded = 'downloaded';
   }
 }
