@@ -2,28 +2,25 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 
 import useSettingsStore from '@/shared/store/useSettingsStore';
-import { ChapterView } from '../../../electron/types/electron-auxiliar.interfaces';
-import ViewerMenu from './components/ViewerMenu/ViewerMenu';
+import { ChapterView } from '../../../../electron/types/electron-auxiliar.interfaces';
+import ViewerMenu from '../components/ViewerMenu/ViewerMenu';
 import ErrorScreen from '@/shared/components/ErrorScreen/ErrorScreen';
 import Loading from '@/shared/components/Loading/Loading';
-import PageControl from './components/PageControl/PageControl';
-import useChapter from '@/shared/hooks/useChapter';
-import useDrag from '@/shared/hooks/useDrag';
-import useNavigation from '@/shared/hooks/useNavigation';
+import PageControl from '../components/PageControl/PageControl';
+import useDrag from '../hooks/useDrag';
+import useNavigation from '../hooks/useNavigation';
 import { useUIStore } from '@/shared/store/useUIStore';
 
-import SinglePageView from './components/SinglePageView/SinglePageView';
-import styles from './Viewer.module.scss';
+import SinglePageView from '../components/SinglePageView/SinglePageView';
+import styles from './graphViewer.module.scss';
 
-export default function Viewer() {
+export default function GraphViewer({ chapter }: { chapter: ChapterView }) {
   const { serie_name: rawSerieName, chapter_id } = useParams<{
     serie_name: string;
     chapter_id: string;
   }>();
 
   const decode_serie_name = decodeURIComponent(rawSerieName ?? '');
-
-  const chapter: ChapterView = useChapter(decode_serie_name, Number(chapter_id));
 
   const { position, elementRef } = useDrag(chapter);
   const chapterNavigation = useNavigation(chapter);

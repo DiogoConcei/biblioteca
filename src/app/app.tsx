@@ -10,8 +10,9 @@ import ChapterUpload from '@/features/upload/chapterUpload/ChapterUpload';
 import UploadChoice from '@/features/upload/components/UploadChoice/UploadChoice';
 import SeriePage from '@/features/libraryBrowser/seriePage/SeriePage';
 import EditSerie from '@/features/editSerieDashboard/editSerie/EditSerie';
-import Viewer from '@/features/viewer/Viewer';
+import Viewer from '@/features/viewer/graphViewer/graphViewer';
 import { LiteratureForm } from '@/shared/types/series.interfaces';
+import ViewerRoute from '@/features/viewer/viewerRoute';
 
 // import ComicPage from '../features/comicview/comicPage/comicPage';
 // import TieInPage from '../components/TieInPage/TieInPage';
@@ -56,7 +57,7 @@ const App = () => {
           /> */}
           <Route
             path=":serie_name/:serie_id/:chapter_name/:chapter_id/:page/:isRead"
-            element={<Viewer />}
+            element={<ViewerRoute />}
           />
         </Routes>
         <UploadChoice />

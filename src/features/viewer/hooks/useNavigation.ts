@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 
-import { useUIStore } from '../store/useUIStore';
-import useSerieStore from '../store/useSerieStore';
-import useSettingsStore from '../store/useSettingsStore';
-import { ChapterView } from '../../../electron/types/electron-auxiliar.interfaces';
-import { APIResponse } from '../../../electron/types/electron-auxiliar.interfaces';
-import useDownload from './useDownload';
+import { useUIStore } from '@/shared/store/useUIStore';
+import useSerieStore from '@/shared/store/useSerieStore';
+import useSettingsStore from '@/shared/store/useSettingsStore';
+import { ChapterView } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { APIResponse } from '../../../../electron/types/electron-auxiliar.interfaces';
+import useDownload from '@/shared/hooks/useDownload';
 
 export default function useNavigation(currentChapter: ChapterView) {
   const clearSerie = useSerieStore((state) => state.clearSerie);
@@ -65,7 +65,6 @@ export default function useNavigation(currentChapter: ChapterView) {
   const nextChapter = async () => {
     if (currentChapter.isLoading) return;
 
-    // Acessa o estado mais recente via getState() para evitar stale closures
     const { chapters } = useSerieStore.getState();
     const currentIndex = chapters.findIndex(
       (ch) => Number(ch.id) === Number(currentChapter.id),

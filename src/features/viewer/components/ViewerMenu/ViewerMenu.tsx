@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 import { EpubFontFamily, TransitionEffect } from '@/shared/types/settings.interfaces';
-import useNavigation from '@/shared/hooks/useNavigation';
+import useNavigation from '../../hooks/useNavigation';
 import useSettingsStore from '@/shared/store/useSettingsStore';
 import { visualizerProps } from '@/shared/types/components.interfaces';
 import CustomSelect from '@/shared/components/CustomSelect/CustomSelect';
