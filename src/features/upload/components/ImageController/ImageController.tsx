@@ -3,7 +3,7 @@ import { useController, Control, FieldValues, Path } from 'react-hook-form';
 import { ImagePlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import useImage from '@/shared/hooks/useImage';
 import styles from './ImageController.module.scss';
-import { LiteratureForm } from '@/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { SuggestedCover } from '@/shared/types/preload';
 
 export default function ImageController<T extends FieldValues>({

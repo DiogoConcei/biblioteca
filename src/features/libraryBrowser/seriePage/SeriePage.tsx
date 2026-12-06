@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
-import { LiteratureForm } from '@/shared/types/series.interfaces';
-import { ViewMode } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 import { isViewMode, LAYOUTS } from '../constants/serieConstants';
 import useSerie from '@/shared/hooks/useSerie';
 import useSerieStore from '@/shared/store/useSerieStore';

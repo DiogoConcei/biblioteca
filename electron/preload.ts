@@ -1,16 +1,15 @@
 import { ipcRenderer, contextBridge, webUtils } from 'electron';
 import { MarkReadResult } from './types/history.interfaces.ts';
+import { graphSerie, viewData } from '@shared/types/serie-model.interfaces';
 import {
   APIResponse,
-  viewData,
   LiteratureChapter,
   Literatures,
-  graphSerie,
   ChapterResponse,
   GetChapterResponse,
 } from './types/electron-auxiliar.interfaces.ts';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
   SerieData,
   SerieEditForm,
   SerieForm,

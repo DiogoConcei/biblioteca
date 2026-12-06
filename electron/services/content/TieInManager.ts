@@ -5,14 +5,14 @@ import FileManager from '../FileManager';
 import ImageManager from '../processing/ImageManager';
 import storageManager from '../StorageManager';
 import { ComicTieIn, TieIn, ComicEdition } from '../../types/comic.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
   ReadingStatus,
   AutoBackupStatus,
 } from '../../../src/shared/types/series.interfaces';
 import LibrarySystem from '../abstract/LibrarySystem';
 import { PrivacyStatus } from '../../../src/shared/types/series.interfaces';
-import { ViewMode } from '../../types/electron-auxiliar.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 
 export default class TieInManager extends LibrarySystem {
   protected readonly fileManager: FileManager = new FileManager();

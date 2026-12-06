@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ViewMode } from '../../../../../electron/types/electron-auxiliar.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 import { VIEW_MODE_LABEL } from '@/shared/components/ViewModeSelector/ViewModeSelector';
 import styles from './ViewModeModal.module.scss';
 

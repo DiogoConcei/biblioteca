@@ -1,6 +1,6 @@
 import { graphSerie, graphChapter } from './graphSeries.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
   ReadingStatus,
   AutoBackupStatus,
   PrivacyStatus,

@@ -1,7 +1,7 @@
 import { IpcMain } from 'electron';
 
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
   SerieData,
   SerieForm,
 } from '../../src/shared/types/series.interfaces.ts';

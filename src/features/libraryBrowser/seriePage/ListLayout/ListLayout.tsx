@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { Tag, Book } from 'lucide-react';
 import { useMemo } from 'react';
 import { MAX_SHELF, progressPercent } from '../../constants/list-layout';
 import { sortedFavorites } from '@/features/libraryBrowser/utils/layout-utils';
@@ -9,7 +8,7 @@ import { StoreSerie } from '@/shared/store/useSerieStore';
 import { useCollectionStore } from '@/shared/store/useCollectionStore';
 import useImage from '@/shared/hooks/useImage';
 import useHistory from '@/shared/hooks/useHistory';
-import ListView from '../../components/ListView/ListView';
+import ListChapterView from '../../components/ListChapterView/ListChapterView';
 import QuicklyFavorite from '../../components/QuicklyFavorite/QuicklyFavorite';
 import QuicklyRating from '../../components/QuicklyRating/QuicklyRating';
 import QuicklyCollections from '../../components/QuicklyCollections/QuicklyCollections';
@@ -26,6 +25,7 @@ export default function ListLayout({ serie }: { serie: StoreSerie }) {
     () => sortedFavorites(favoriteCollection?.series ?? []),
     [favoriteCollection],
   );
+
   const { visible: visibleFavs, hiddenCount: hiddenFavs } = splitShelf(favs, MAX_SHELF);
 
   useEffect(() => {
@@ -51,24 +51,7 @@ export default function ListLayout({ serie }: { serie: StoreSerie }) {
         </figcaption>
       </figure>
       <section className={styles.mangaInfo}>
-        {/* <span className={styles.serieTitle}>
-          <h1>{serie.name}</h1>
-        </span>
-        <div className={styles.mangaMetadata}>
-          <p>Status: {serie.metadata.status}</p>
-          <p>Capítulos lidos: {serie.chaptersRead}</p>
-          <p>Quantidade de capítulos: {serie.totalChapters}</p>
-          <p>Criado em: {new Date(serie.createdAt).toLocaleDateString()}</p>
-          {serie.chaptersRead ? (
-            <p>Último capítulo lido: {serie.readingData.lastChapterId}</p>
-          ) : (
-            <p></p>
-          )}
-        </div> */}
-        {/* <div className={styles.serieActions}> */}
-
-        {/* </div> */}
-        <ListView literatureForm={serie.literatureForm} />
+        <ListChapterView literatureForm={serie.literatureForm} />
       </section>
       <aside className={styles.collectionInfos}>
         <section className={styles.panelSection}>

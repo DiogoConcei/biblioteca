@@ -4,10 +4,9 @@ import path from 'path';
 import { SerieData, SerieEditForm } from '../../src/shared/types/series.interfaces';
 import { TieIn } from '../types/tieIn.interfaces';
 import { ProcessedUploadResult, ChapterData } from '../types/upload.interfaces';
+import { graphSerie, viewData } from '@shared/types/serie-model.interfaces';
 import {
-  graphSerie,
   LiteratureChapter,
-  viewData,
   Literatures,
 } from '../types/electron-auxiliar.interfaces';
 import AtomicJsonStore from '../services/AtomicJsonStore';

@@ -6,9 +6,9 @@ import UserManager from '../services/UserManager.ts';
 import ManagerFactory from '../services/adapters/ManagerFactory.ts';
 import MediaFactory from '../services/adapters/MediaFactory.ts';
 import { MarkReadResult } from '../types/history.interfaces.ts';
+import { graphChapter } from '@shared/types/serie-model.interfaces';
 import {
   GetChapterResponse,
-  graphChapter,
   Literatures,
 } from '../types/electron-auxiliar.interfaces.ts';
 import { ReadingStatus } from '../../src/shared/types/series.interfaces.ts';

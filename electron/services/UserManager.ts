@@ -2,11 +2,11 @@ import FileSystem from './abstract/LibrarySystem';
 import storageManager from './StorageManager';
 import HistoryManager from './persistence/HistoryManager';
 import CollectionManager from './content/CollectionManager';
+import { graphSerie } from '@shared/types/serie-model.interfaces';
 import {
   ReadableSerie,
   LastReadCandidate,
   Literatures,
-  graphSerie,
 } from '../types/electron-auxiliar.interfaces';
 import { Comic, TieIn } from '../types/comic.interfaces';
 import { ReadingStatus } from '../../src/shared/types/series.interfaces';

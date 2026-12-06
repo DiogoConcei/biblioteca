@@ -1,3 +1,5 @@
+import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { DownloadStatus } from '@shared/types/serie-model.interfaces';
 import { Manga, MangaChapter } from './manga.interfaces';
 import { Book, BookChapter } from './book.interfaces';
 import { MediaContent } from './media.interfaces';
@@ -20,52 +22,7 @@ export interface DownloadBatchResult {
   busy: number[];
 }
 
-export enum LiteratureForm {
-  MANGA = 'Manga',
-  COMIC = 'Quadrinho',
-  BOOK = 'Books',
-}
-
-export type LiteraturesAttributes =
-  | string
-  | number
-  | boolean
-  | LiteratureForm
-  | ReadingStatus
-  | 'Publica'
-  | 'Privada'
-  | 'Sim'
-  | 'Não';
-
-export type DownloadStatus = 'not_downloaded' | 'downloading' | 'downloaded';
-
 export type Literatures = Manga | Comic | Book;
-
-export interface NormalizedSerieData {
-  id: number;
-  name: string;
-  coverImage: string;
-  archivesPath: string;
-  chaptersPath: string;
-  totalChapters: number;
-  status: ReadingStatus;
-  isFavorite: boolean;
-  collections: string[];
-  recommendedBy?: string;
-  originalOwner?: string;
-  rating?: number;
-}
-
-export interface viewData {
-  id: number;
-  name: string;
-  description?: string;
-  coverImage: string;
-  chaptersRead: number;
-  dataPath: string;
-  totalChapters: number;
-  literatureForm: LiteratureForm;
-}
 
 export interface APIResponse<T> {
   success: boolean;
@@ -81,8 +38,6 @@ export interface ChapterResponse<T> extends APIResponse<T> {
 export type GetChapterResponse = ChapterResponse<MediaContent>;
 
 export type LiteratureForms = 'Manga' | 'Quadrinho' | 'Book';
-
-export type LiteratureChapterAttributes = string | number | boolean;
 
 export interface ChapterView {
   id: number;
@@ -168,80 +123,6 @@ export interface LastReadCandidate {
   lastPageRead: number;
   isRead: boolean;
   timestamp: number;
-}
-
-export enum ViewMode {
-  LIST = 'List',
-  GALLERY = 'Gallery',
-  SPOTLIGHT = 'Spotlight',
-}
-
-export interface graphSerie<C extends graphChapter = graphChapter> {
-  id: number;
-  name: string;
-  sanitizedName: string;
-  description: string;
-  genre?: string;
-  author?: string;
-  language?: string;
-  coverImage: string;
-  archivesPath: string;
-  chaptersPath: string;
-  dataPath: string;
-  serieGallery: string;
-  coverGallery: string;
-  backgroundGallery: string;
-  pagesGallery: string;
-  chapters: C[];
-  totalChapters: number;
-  chaptersRead: number;
-  literatureForm: LiteratureForm;
-  readingData: {
-    lastChapterId: number;
-    lastReadAt: string;
-  };
-  metadata: {
-    status: ReadingStatus;
-    collections: string[];
-    recommendedBy?: string;
-    originalOwner?: string;
-    lastDownload: number;
-    privacy: PrivacyStatus;
-    rating?: number;
-    isFavorite: boolean;
-    autoBackup: AutoBackupStatus;
-    compiledComic?: boolean;
-    viewMode: ViewMode;
-  };
-  comments: string[];
-  tags: string[];
-  backgroundImage: string;
-  deletedAt: string;
-  createdAt: string;
-}
-
-export interface graphChapter {
-  id: number; // unico
-  order: number; // posição
-  chapterNumber: {
-    // exibição
-    label: string;
-    value: number;
-  };
-  serieName: string;
-  name: string;
-  sanitizedName: string;
-  coverImage?: string;
-  archivesPath: string;
-  chapterPath: string;
-  createdAt: string;
-  isRead: boolean;
-  isDownloaded: 'not_downloaded' | 'downloading' | 'downloaded';
-  page: {
-    lastPageRead: number;
-    favoritePage: number;
-    lastCfi?: string;
-  };
 }
 
 export interface LanStatus {

@@ -1,4 +1,4 @@
-import { LiteratureForm } from '@/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { Literatures } from './electron-auxiliar.interfaces';
 import { Collection } from '@/shared/types/collections.interfaces';
 import { TieIn } from './tieIn.interfaces';

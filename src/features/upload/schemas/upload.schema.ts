@@ -1,11 +1,11 @@
 import * as z from 'zod';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
   ReadingStatus,
   PrivacyStatus,
   AutoBackupStatus,
-  LiteratureForm,
 } from '@/shared/types/series.interfaces';
-import { ViewMode } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 
 const serieSchema = z.object({
   name: z.string().min(1),

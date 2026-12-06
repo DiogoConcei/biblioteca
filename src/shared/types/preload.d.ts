@@ -1,5 +1,6 @@
 export {};
 
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { ComicTieIn, TieIn } from 'electron/types/comic.interfaces.js';
 import { DownloadTask } from 'electron/types/download.interfaces.js';
 import {
@@ -13,8 +14,11 @@ import {
   ScrapedMetadata,
 } from './collections.interfaces.js';
 import {
-  Literatures,
   viewData,
+  graphChapter,
+} from '@shared/types/serie-model.interfaces';
+import {
+  Literatures,
   APIResponse,
   ChapterResponse,
   LiteratureChapter,
@@ -30,7 +34,6 @@ import {
 import { MediaContent } from '../../electron/types/media.interfaces';
 import {
   GetChapterResponse,
-  graphChapter,
 } from '../../../electron/types/electron-auxiliar.interfaces.js';
 
 export interface SuggestedCover {

@@ -1,6 +1,6 @@
 import { List, LayoutGrid, Image as ImageIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { ViewMode } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 import styles from './ViewModeSelector.module.scss';
 
 interface ViewModeOption {

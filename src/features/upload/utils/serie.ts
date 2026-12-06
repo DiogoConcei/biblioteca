@@ -1,12 +1,12 @@
 import type { SerieData } from '@/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
   ReadingStatus,
   PrivacyStatus,
   AutoBackupStatus,
 } from '@/shared/types/series.interfaces';
 import type { UploadFormValues } from '../schemas/upload.schema';
-import { ViewMode } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 
 export type SerieFormValues = UploadFormValues['series'][number];
 

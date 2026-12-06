@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@shared/*": ["./shared/*"]
     },
     "module": "ESNext",
     "target": "ESNext",
@@ -17,5 +18,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "electron/types"]
+  "include": ["src", "electron/types", "shared"]
 }

@@ -4,10 +4,10 @@ import path from 'path';
 import LibrarySystem from '../abstract/LibrarySystem.ts';
 import storageManager from '../StorageManager.ts';
 import FileManager from '../FileManager.ts';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { graphChapter } from '@shared/types/serie-model.interfaces';
 import {
   Literatures,
-  LiteratureForm,
-  graphChapter,
 } from '../../types/electron-auxiliar.interfaces.ts';
 import { Comic } from '../../types/comic.interfaces.ts';
 import readline from 'node:readline/promises';

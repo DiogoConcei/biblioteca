@@ -1,4 +1,5 @@
-import { LiteratureForm, SerieForm } from '../../../src/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { SerieForm } from '../../../src/shared/types/series.interfaces';
 import { DownloadBatchResult } from '../../types/electron-auxiliar.interfaces';
 
 export interface ChapterManager {

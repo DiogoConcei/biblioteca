@@ -1,6 +1,10 @@
-import { graphChapter, graphSerie, ViewMode } from './electron-auxiliar.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
+  graphChapter,
+  graphSerie,
+  ViewMode,
+} from '@shared/types/serie-model.interfaces';
+import {
   ReadingStatus,
   AutoBackupStatus,
   PrivacyStatus,

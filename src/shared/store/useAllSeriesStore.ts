@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
-import { viewData } from '../../../electron/types/electron-auxiliar.interfaces';
+import { viewData } from '@shared/types/serie-model.interfaces';
 import { useUIStore } from './useUIStore';
 
 interface AllSeriesState {

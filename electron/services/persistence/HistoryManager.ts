@@ -3,9 +3,7 @@ import AtomicJsonStore from '../AtomicJsonStore';
 import { StorageManager } from '../StorageManager';
 import CollectionManager from '../content/CollectionManager';
 import fse from 'fs-extra';
-import FileManager from '../FileManager';
-import { graphSerie, graphChapter } from '../../types/electron-auxiliar.interfaces';
-import { TieIn } from '../../types/comic.interfaces';
+import { graphSerie, graphChapter } from '@shared/types/serie-model.interfaces';
 import { ReadingStatus } from '../../../src/shared/types/series.interfaces';
 import {
   HistoryFile,

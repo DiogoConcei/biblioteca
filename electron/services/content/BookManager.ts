@@ -7,7 +7,8 @@ import CollectionManager from './CollectionManager';
 import GraphSerie from '../abstract/GraphSerie';
 import ImageManager from '../processing/ImageManager';
 import { Book, BookChapter } from '../../types/book.interfaces';
-import { LiteratureForm, SerieForm } from '../../../src/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { SerieForm } from '../../../src/shared/types/series.interfaces';
 import ArchiveManager from '../processing/ArchiveManager';
 import PdfManager from '../processing/PdfManager';
 

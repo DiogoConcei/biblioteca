@@ -38,7 +38,6 @@ export default function usePdfNavigation({ chapter }: { chapter: ChapterView }) 
     if (pdfRef.current && item.dest) void pdfRef.current.goToDestination(item.dest);
   };
 
-  // Estabilizado: o PdfViewer usa esta função nas dependências de um useEffect
   const handlePdfLoaded = useCallback(
     (_pdf: unknown, total: number, outline: TocItem[]) => {
       setTotalPages(total);

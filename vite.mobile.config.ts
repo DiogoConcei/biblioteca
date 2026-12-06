@@ -4,6 +4,11 @@ import path from 'path';
 
 export default defineConfig({
   root: path.resolve(__dirname, 'src-mobile'),
+  resolve: {
+    alias: {
+      '@shared': path.resolve(__dirname, 'shared'),
+    },
+  },
   base: './',
   build: {
     outDir: path.resolve(__dirname, 'dist-mobile'),

@@ -2,10 +2,12 @@ import { create } from 'zustand';
 import { TieIn } from '../../../electron/types/tieIn.interfaces';
 
 import {
-  Literatures,
-  LiteratureChapter,
   LiteratureChapterAttributes,
   LiteraturesAttributes,
+} from '@shared/types/serie-model.interfaces';
+import {
+  Literatures,
+  LiteratureChapter,
 } from '../../../electron/types/electron-auxiliar.interfaces';
 import { useUIStore } from './useUIStore';
 

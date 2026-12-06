@@ -11,24 +11,28 @@ import {
   Trash2,
   CheckCheck,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import ChapterMenu from '../ChapterMenu/ChapterMenu';
 import ConfirmDialog from '@/shared/components/ConfirmDialog/ConfirmDialog';
 import useChapterActions from '@/shared/hooks/useChapterActions';
 import useDownload from '@/shared/hooks/useDownload';
 import useAction from '@/shared/hooks/useAction';
 import useSerieStore from '@/shared/store/useSerieStore';
-import usePagination from '@/shared/hooks/usePagination';
-import { LiteratureForm } from '@/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import UploadPopUp from '../UploadPopUp/UploadPopUp';
-import styles from './ListView.module.scss';
+import styles from './ListChapterView.module.scss';
 import DownloadButton from '@/shared/components/DonwloadButton/DownloadButton';
 import ContinueButton from '../ContinueButton/ContinueButton';
-import { Chapter, Filter } from '../../types/chapter.interfaces';
-import { isRecent, subtitleOf, formatChapterNumber } from '../../utils/chapter-utils';
-import { MAX_NEW_BADGES, PAGE_SIZE, FILTERS } from '../../constants/chapterConstants';
+import { Chapter } from '../../types/chapter.interfaces';
+import { subtitleOf, formatChapterNumber } from '../../utils/chapter-utils';
+import { PAGE_SIZE, FILTERS } from '../../constants/chapterConstants';
+import useChapterList from '../../hooks/useChapterList';
 
-export default function ListView({ literatureForm }: { literatureForm: LiteratureForm }) {
+export default function ListChapterView({
+  literatureForm,
+}: {
+  literatureForm: LiteratureForm;
+}) {
   const { downloadIndividual, ensureDownloaded } = useDownload();
   const { openChapter, markAsRead, OpenLastChapter, markReadUntil, markUnreadFrom } =
     useAction();
@@ -40,13 +44,8 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
   const [chapterToDelete, setChapterToDelete] = useState<Chapter | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [ascending, setAscending] = useState(true);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
-  const [highlightedId, setHighlightedId] = useState<number | null>(null);
-  const [filter, setFilter] = useState<Filter>('all');
-  const [jumpValue, setJumpValue] = useState('');
-  const [jumpError, setJumpError] = useState(false);
-  const [pendingJump, setPendingJump] = useState<number | null>(null);
+  const { list, filters, jump, progress, pagination } = useChapterList(chapters);
 
   const askDelete = (chapter: Chapter) => {
     setDeleteError(null);
@@ -77,90 +76,6 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
     setIsDeleting(false);
   };
 
-  const sorted = useMemo(
-    () =>
-      [...chapters].sort((a, b) => (ascending ? a.order - b.order : b.order - a.order)),
-    [chapters, ascending],
-  );
-
-  const nextId = useMemo(
-    () => [...chapters].sort((a, b) => a.order - b.order).find((c) => !c.isRead)?.id,
-    [chapters],
-  );
-
-  const readCount = useMemo(() => chapters.filter((c) => c.isRead).length, [chapters]);
-  const percent =
-    chapters.length > 0 ? Math.round((readCount / chapters.length) * 100) : 0;
-
-  const newIds = useMemo(() => {
-    const recent = chapters.filter(isRecent);
-    return recent.length <= MAX_NEW_BADGES
-      ? new Set(recent.map((c) => c.id))
-      : new Set<number>();
-  }, [chapters]);
-
-  const visible = useMemo(() => {
-    const test = FILTERS.find((f) => f.id === filter)?.test ?? (() => true);
-    return sorted.filter(test);
-  }, [sorted, filter]);
-
-  const { handlePage, pageNumbers, totalPages, currentItems, currentPage } =
-    usePagination(visible, PAGE_SIZE);
-
-  const jumpedToNext = useRef(false);
-  useEffect(() => {
-    if (jumpedToNext.current || visible.length === 0) return;
-    jumpedToNext.current = true;
-
-    const index = visible.findIndex((c) => c.id === nextId);
-    if (index >= 0) handlePage(Math.floor(index / PAGE_SIZE) + 1);
-  }, [visible, nextId, handlePage]);
-
-  useEffect(() => {
-    if (pendingJump === null || filter !== 'all') return;
-
-    const index = visible.findIndex((c) => c.chapterNumber?.value === pendingJump);
-    if (index >= 0) {
-      handlePage(Math.floor(index / PAGE_SIZE) + 1);
-      setHighlightedId(visible[index].id);
-    } else {
-      setJumpError(true);
-    }
-
-    setPendingJump(null);
-  }, [pendingJump, filter, visible, handlePage]);
-
-  useEffect(() => {
-    if (highlightedId === null) return;
-    const timer = setTimeout(() => setHighlightedId(null), 2000);
-    return () => clearTimeout(timer);
-  }, [highlightedId]);
-
-  const toggleOrder = () => {
-    setAscending((prev) => !prev);
-    handlePage(1);
-  };
-
-  const changeFilter = (next: Filter) => {
-    setFilter(next);
-    handlePage(1);
-  };
-
-  const submitJump = (e: React.FormEvent) => {
-    e.preventDefault();
-    const value = Number(jumpValue.trim().replace(',', '.'));
-
-    if (jumpValue.trim() === '' || Number.isNaN(value)) {
-      setJumpError(true);
-      return;
-    }
-
-    setJumpError(false);
-    setHighlightedId(null);
-    setFilter('all');
-    setPendingJump(value);
-  };
-
   return (
     <section
       className={styles.control}
@@ -183,8 +98,8 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
                   type="button"
                   key={f.id}
                   className={styles.filterChip}
-                  aria-pressed={filter === f.id}
-                  onClick={() => changeFilter(f.id)}
+                  aria-pressed={filters.filter === f.id}
+                  onClick={() => filters.changeFilter(f.id)}
                 >
                   {f.label}
                 </button>
@@ -192,18 +107,17 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
             </div>
 
             <div className={styles.toolbarRight}>
-              <form className={styles.jump} onSubmit={submitJump}>
+              <form className={styles.jump} onSubmit={jump.submitJump}>
                 <input
                   className={styles.jumpInput}
                   type="text"
                   inputMode="decimal"
                   placeholder="Ir para o capítulo…"
                   aria-label="Ir para o capítulo"
-                  aria-invalid={jumpError}
-                  value={jumpValue}
+                  aria-invalid={jump.jumpError}
+                  value={jump.jumpValue}
                   onChange={(e) => {
-                    setJumpValue(e.target.value);
-                    setJumpError(false);
+                    jump.onJumpChange(e.target.value);
                   }}
                 />
               </form>
@@ -211,10 +125,10 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
               <button
                 type="button"
                 className={styles.toolButton}
-                onClick={toggleOrder}
+                onClick={filters.toggleOrder}
                 aria-label="Inverter a ordem dos capítulos"
                 title={
-                  ascending
+                  filters.ascending
                     ? 'Mostrar os mais recentes primeiro'
                     : 'Mostrar os mais antigos primeiro'
                 }
@@ -236,17 +150,20 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
 
           <div className={styles.progressRow}>
             <span className={styles.progressLabel}>
-              {readCount} de {chapters.length} lidos
+              {progress.readCount} de {chapters.length} lidos
             </span>
             <div
               className={styles.progressTrack}
               role="progressbar"
-              aria-valuenow={percent}
+              aria-valuenow={progress.percent}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label={`${percent}% lido`}
+              aria-label={`${progress.percent}% lido`}
             >
-              <div className={styles.progressFill} style={{ width: `${percent}%` }} />
+              <div
+                className={styles.progressFill}
+                style={{ width: `${progress.percent}%` }}
+              />
             </div>
           </div>
         </>
@@ -255,13 +172,13 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
         <p className={styles.empty}>
           Nenhum capítulo ainda. Use o botão de envio para adicionar.
         </p>
-      ) : visible.length === 0 ? (
+      ) : list.visible.length === 0 ? (
         <p className={styles.empty}>Nenhum capítulo neste filtro.</p>
       ) : (
         <ul className={styles.chaptersList}>
-          {currentItems.map((chapter) => {
-            const isNext = chapter.id === nextId;
-            const isNew = newIds.has(chapter.id) && !chapter.isRead;
+          {list.currentItems.map((chapter) => {
+            const isNext = chapter.id === list.nextId;
+            const isNew = list.newIds.has(chapter.id) && !chapter.isRead;
             const subtitle = subtitleOf(chapter, isNew);
             const favoritePage = chapter.page?.favoritePage ?? 0;
 
@@ -271,7 +188,7 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
                 className={styles.row}
                 data-read={chapter.isRead}
                 data-next={isNext}
-                data-highlight={chapter.id === highlightedId}
+                data-highlight={chapter.id === list.highlightedId}
               >
                 <button
                   type="button"
@@ -385,25 +302,25 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
           })}
         </ul>
       )}
-      {totalPages > 1 ? (
+      {pagination.totalPages > 1 ? (
         <nav className={styles.pagination} aria-label="Paginação">
           <button
             type="button"
             className={styles.arrow}
-            onClick={() => handlePage(currentPage - 1)}
-            disabled={currentPage === 1}
+            onClick={() => pagination.handlePage(pagination.currentPage - 1)}
+            disabled={pagination.currentPage === 1}
             aria-label="Página anterior"
           >
             <ChevronLeft />
           </button>
 
-          {pageNumbers.map((pageNumber) => (
+          {pagination.pageNumbers.map((pageNumber) => (
             <button
               type="button"
               key={pageNumber}
-              className={`${styles.page} ${pageNumber === currentPage ? styles.pageActive : ''}`}
-              onClick={() => handlePage(pageNumber)}
-              aria-current={pageNumber === currentPage ? 'page' : undefined}
+              className={`${styles.page} ${pageNumber === pagination.currentPage ? styles.pageActive : ''}`}
+              onClick={() => pagination.handlePage(pageNumber)}
+              aria-current={pageNumber === pagination.currentPage ? 'page' : undefined}
             >
               {pageNumber}
             </button>
@@ -412,8 +329,8 @@ export default function ListView({ literatureForm }: { literatureForm: Literatur
           <button
             type="button"
             className={styles.arrow}
-            onClick={() => handlePage(currentPage + 1)}
-            disabled={currentPage === totalPages}
+            onClick={() => pagination.handlePage(pagination.currentPage + 1)}
+            disabled={pagination.currentPage === pagination.totalPages}
             aria-label="Próxima página"
           >
             <ChevronRight />

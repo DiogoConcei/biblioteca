@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ExistingChapterItem } from '../types/upload.interfaces';
-import { graphChapter } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { graphChapter } from '@shared/types/serie-model.interfaces';
 
 export default function useExistingChapters(serieId: number) {
   const [existingItems, setExistingItems] = useState<ExistingChapterItem[]>([]);

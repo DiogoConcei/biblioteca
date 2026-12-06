@@ -1,11 +1,11 @@
-import { LiteratureForm } from './electron-auxiliar.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 import { ComicEdition } from './comic.interfaces';
 import {
   ReadingStatus,
   PrivacyStatus,
   AutoBackupStatus,
 } from '@/shared/types/series.interfaces';
-import { ViewMode } from './electron-auxiliar.interfaces';
 
 export interface TieIn {
   id: number;

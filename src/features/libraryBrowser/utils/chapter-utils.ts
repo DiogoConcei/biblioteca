@@ -1,4 +1,5 @@
-import { Filter, Chapter } from '../types/chapter.interfaces';
+import { Chapter } from '../types/chapter.interfaces';
+import { MAX_NEW_BADGES } from '../constants/chapterConstants';
 import { DAY_MS, NEW_CHAPTER_DAYS } from '../constants/chapterConstants';
 
 export const daysSince = (chapter: Chapter) =>
@@ -26,3 +27,14 @@ export const formatChapterNumber = (chapter: Chapter): string => {
   const raw = chapter.chapterNumber?.label ?? String(chapter.order);
   return /^\d+$/.test(raw) ? raw.padStart(2, '0') : raw;
 };
+
+export function readPercent(read: number, total: number): number {
+  return total > 0 ? Math.round((read / total) * 100) : 0;
+}
+
+export function getNewChapterIds(chapters: Chapter[]): Set<number> {
+  const recent = chapters.filter(isRecent);
+  return recent.length <= MAX_NEW_BADGES
+    ? new Set(recent.map((c) => c.id))
+    : new Set<number>();
+}

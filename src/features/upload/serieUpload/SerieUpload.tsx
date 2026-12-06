@@ -21,7 +21,7 @@ import useImage from '@/shared/hooks/useImage';
 import ViewModeSelector from '../../../shared/components/ViewModeSelector/ViewModeSelector';
 import MetadataViewer from '@/features/upload/components/MetadataViewer/MetadataViewer';
 import { ScrapedMetadata } from '@/shared/types/collections.interfaces';
-import { LiteratureForm } from '@/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { Globe } from 'lucide-react';
 
 export default function SerieUpload() {

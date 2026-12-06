@@ -15,7 +15,8 @@ import {
 import LibrarySystem from '../abstract/LibrarySystem';
 import storageManager from '../StorageManager';
 import FileManager from '../FileManager';
-import { graphSerie, Literatures } from '../../types/electron-auxiliar.interfaces';
+import { graphSerie } from '@shared/types/serie-model.interfaces';
+import { Literatures } from '../../types/electron-auxiliar.interfaces';
 import { TieIn } from '../../types/comic.interfaces';
 
 export default class CollectionManager extends LibrarySystem {

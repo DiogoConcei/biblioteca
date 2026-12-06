@@ -7,7 +7,7 @@ import useAllSeries from '@/shared/hooks/useAllSeries';
 import { useAllSeriesStore } from '@/shared/store/useAllSeriesStore';
 import Loading from '@/shared/components/Loading/Loading';
 import SearchBar from '@/features/hub/components/SearchBar/SearchBar';
-import { viewData } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { viewData } from '@shared/types/serie-model.interfaces';
 import { useUploadStore } from '../store/uploadStore';
 import useChapterUploadForm from '../hooks/useChapterUploadForm';
 

@@ -11,7 +11,7 @@ import UploadChoice from '@/features/upload/components/UploadChoice/UploadChoice
 import SeriePage from '@/features/libraryBrowser/seriePage/SeriePage';
 import EditSerie from '@/features/editSerieDashboard/editSerie/EditSerie';
 import Viewer from '@/features/viewer/graphViewer/graphViewer';
-import { LiteratureForm } from '@/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import ViewerRoute from '@/features/viewer/viewerRoute';
 
 // import ComicPage from '../features/comicview/comicPage/comicPage';

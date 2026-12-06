@@ -1,7 +1,7 @@
 import styles from './EditSerie.module.scss';
 import { useForm, SubmitHandler, useFieldArray } from 'react-hook-form';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
   ReadingStatus,
   SerieEditForm,
   PrivacyStatus,
@@ -26,7 +26,7 @@ import ErrorScreen from '@/shared/components/ErrorScreen/ErrorScreen';
 import ViewModeSelector from '@/shared/components/ViewModeSelector/ViewModeSelector';
 import ViewModeModal from '../components/viewModeModal/viewModeModal';
 import BackgroundPicker from '../components/BackgroundPicker/BackgroundPicker';
-import { ViewMode } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 import TagsField from '@/features/upload/components/TagsField/TagsField';
 
 type ChapterId = SerieEditForm['chapters'][number]['id'];

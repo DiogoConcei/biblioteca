@@ -3,7 +3,7 @@ import Nav from '@/shared/components/Nav/Nav';
 import styles from './Layout.module.scss';
 import { useUIStore } from '../../../shared/store/useUIStore';
 import ErrorScreen from '@/shared/components/ErrorScreen/ErrorScreen';
-import { LiteratureForm } from '@/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 
 type NavMode = 'default' | 'overlay' | 'hidden';
 

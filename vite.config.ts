@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
+      '@shared': path.resolve(__dirname, 'shared'),
     },
   },
   css: {
@@ -37,6 +38,11 @@ export default defineConfig({
 
         // ESTE bloco “vite” deve ficar exatamente assim:
         vite: {
+          resolve: {
+            alias: {
+              '@shared': path.resolve(__dirname, 'shared'),
+            },
+          },
           build: {
             // 1) Define que, no bundle do main, o módulo 'sharp' é external
             rollupOptions: {
@@ -53,6 +59,11 @@ export default defineConfig({
 
         // O bloco “vite” para o preload:
         vite: {
+          resolve: {
+            alias: {
+              '@shared': path.resolve(__dirname, 'shared'),
+            },
+          },
           build: {
             // 2) Define que, no bundle do preload, o 'sharp' é external
             rollupOptions: {

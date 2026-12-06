@@ -2,7 +2,7 @@ import path from 'path';
 import sharp from 'sharp';
 import { fileTypeFromBuffer } from 'file-type';
 import fse from 'fs-extra';
-import { LiteratureForm } from '../../../src/shared/types/series.interfaces.ts';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import LibrarySystem from '../abstract/LibrarySystem.ts';
 import FileManager from '../FileManager.ts';
 import ArchiveManager from './ArchiveManager.ts';
@@ -13,10 +13,11 @@ import { SuggestedCover } from '../../ipc/uploadHandlers.ts';
 
 type CoverPlan = { chapters: number; pages: number[]; defaultPage: number };
 
-const COVER_PLANS: Record<LiteratureForm, CoverPlan | null> = {
+const COVER_PLANS: Partial<Record<LiteratureForm, CoverPlan | null>> = {
   [LiteratureForm.MANGA]: { chapters: 1, pages: [0, 1, 2], defaultPage: 1 },
   [LiteratureForm.COMIC]: { chapters: 4, pages: [0], defaultPage: 0 },
   [LiteratureForm.BOOK]: null,
+  [LiteratureForm.NONE]: null,
 };
 
 export default class ImageManager extends LibrarySystem {

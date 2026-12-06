@@ -5,7 +5,7 @@ import LibrarySystem from '../abstract/LibrarySystem.ts';
 import storageManager from '../StorageManager.ts';
 import ImageManager from '../processing/ImageManager.ts';
 import { DownloadTask, DownloadTaskStatus } from '../../types/download.interfaces.ts';
-import { viewData } from '../../types/electron-auxiliar.interfaces.ts';
+import { viewData } from '@shared/types/serie-model.interfaces';
 
 export default class DownloadManager extends LibrarySystem {
   private tasks: Map<string, DownloadTask> = new Map();

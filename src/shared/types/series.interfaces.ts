@@ -1,8 +1,9 @@
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { Comic } from '../../../electron/types/comic.interfaces';
 import { Manga } from '../../../electron/types/manga.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 import {
   LiteratureChapter,
-  ViewMode,
 } from '../../../electron/types/electron-auxiliar.interfaces';
 
 export enum ReadingStatus {
@@ -19,12 +20,6 @@ export enum AutoBackupStatus {
 export enum PrivacyStatus {
   PUBLIC = 'Pública',
   PRIVATE = 'Privada',
-}
-
-export enum LiteratureForm {
-  MANGA = 'Manga',
-  COMIC = 'Quadrinho',
-  BOOK = 'Books',
 }
 
 export interface SerieData {

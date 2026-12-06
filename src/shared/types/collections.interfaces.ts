@@ -1,4 +1,5 @@
-import { LiteratureForm, ReadingStatus } from '../../shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { ReadingStatus } from '../../shared/types/series.interfaces';
 import { LiteratureForms } from '../../../electron/types/electron-auxiliar.interfaces';
 
 export interface CreateCollectionDTO extends Omit<Collection, 'createdAt' | 'updatedAt'> {

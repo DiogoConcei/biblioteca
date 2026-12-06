@@ -16,7 +16,7 @@ export default function useNavigation(currentChapter: ChapterView) {
   const readingMode = useSettingsStore((state) => state.settings.viewer.readingMode);
   const step = readingMode === 'double' ? 2 : 1;
 
-  const saveProgress = async () => {
+  const saveProgress = async (): Promise<void> => {
     const { serie } = useSerieStore.getState();
 
     try {
@@ -35,7 +35,7 @@ export default function useNavigation(currentChapter: ChapterView) {
     }
   };
 
-  const nextPage = async () => {
+  const nextPage = async (): Promise<void> => {
     try {
       if (currentChapter.currentPage + step < currentChapter.quantityPages) {
         currentChapter.setCurrentPage(currentChapter.currentPage + step);
@@ -47,7 +47,7 @@ export default function useNavigation(currentChapter: ChapterView) {
     }
   };
 
-  const prevPage = async () => {
+  const prevPage = async (): Promise<void> => {
     try {
       if (currentChapter.currentPage - step >= 0) {
         currentChapter.setCurrentPage(currentChapter.currentPage - step);
@@ -62,7 +62,7 @@ export default function useNavigation(currentChapter: ChapterView) {
     }
   };
 
-  const nextChapter = async () => {
+  const nextChapter = async (): Promise<void> => {
     if (currentChapter.isLoading) return;
 
     const { chapters } = useSerieStore.getState();
@@ -100,7 +100,7 @@ export default function useNavigation(currentChapter: ChapterView) {
     }
   };
 
-  const prevChapter = async () => {
+  const prevChapter = async (): Promise<void> => {
     if (currentChapter.isLoading) return;
 
     const { chapters } = useSerieStore.getState();
@@ -133,13 +133,13 @@ export default function useNavigation(currentChapter: ChapterView) {
     }
   };
 
-  const goHome = async () => {
+  const goHome = async (): Promise<void> => {
     await saveProgress();
     clearSerie();
     navigate('/');
   };
 
-  const goToSeriePage = async () => {
+  const goToSeriePage = async (): Promise<void> => {
     await saveProgress();
     const { serie } = useSerieStore.getState();
 

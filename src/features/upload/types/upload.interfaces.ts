@@ -1,4 +1,4 @@
-import { viewData } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { viewData } from '@shared/types/serie-model.interfaces';
 
 export interface UploadItem {
   path: string;

@@ -1,5 +1,5 @@
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
   ReadingStatus,
   AutoBackupStatus,
   PrivacyStatus,

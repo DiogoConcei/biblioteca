@@ -5,7 +5,7 @@ import { SerieData } from '@/shared/types/series.interfaces';
 import Loading from '@/shared/components/Loading/Loading';
 import CustomSelect from '@/shared/components/CustomSelect/CustomSelect';
 import { SelectOptionValue } from '@/shared/types/components.interfaces';
-import { LiteratureForm } from '@/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import useAction from '@/shared/hooks/useAction';
 import { useUIStore } from '@/shared/store/useUIStore';
 import useSerieStore from '@/shared/store/useSerieStore';

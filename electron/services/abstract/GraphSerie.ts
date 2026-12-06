@@ -1,12 +1,11 @@
 import path from 'path';
 import fse from 'fs-extra';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
-  LiteratureForm,
   SerieForm,
 } from '../../../src/shared/types/series.interfaces.ts';
+import { graphChapter, graphSerie } from '@shared/types/serie-model.interfaces';
 import {
-  graphChapter,
-  graphSerie,
   Literatures,
 } from '../../types/electron-auxiliar.interfaces';
 import type { StorageManager } from '../StorageManager';

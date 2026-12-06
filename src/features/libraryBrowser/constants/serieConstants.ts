@@ -1,5 +1,5 @@
 import { LayoutProps } from '../types/serie.interfaces';
-import { ViewMode } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { ViewMode } from '@shared/types/serie-model.interfaces';
 import { ComponentType } from 'react';
 import ListLayout from '../seriePage/ListLayout/ListLayout';
 import SpotlightLayout from '../seriePage/SpotlightLayout/SpotlightLayout';

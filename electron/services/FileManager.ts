@@ -7,7 +7,8 @@ import { randomUUID, createHash } from 'crypto';
 import LibrarySystem from './abstract/LibrarySystem';
 import { Literatures, PathKind } from '../types/electron-auxiliar.interfaces';
 import { ComicCategory } from '../types/comic.interfaces';
-import { LiteratureForm, SerieEditForm } from '../../src/shared/types/series.interfaces';
+import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { SerieEditForm } from '../../src/shared/types/series.interfaces';
 
 export default class FileManager extends LibrarySystem {
   public async classifyPath(targetPath: string): Promise<PathKind> {

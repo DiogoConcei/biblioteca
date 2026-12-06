@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { LiteratureChapter } from '../../../electron/types/electron-auxiliar.interfaces';
 
-export default function usePagination(items: LiteratureChapter[], pageSize = 12) {
-  const itemsPage = 12;
+export default function usePagination<T>(items: T[], pageSize: number) {
+  const itemsPage = pageSize;
   const [currentPage, setCurrentPage] = useState(1);
 
   const totalPages = Math.ceil(items.length / itemsPage);
