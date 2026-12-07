@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useState } from 'react';
 import { List } from 'lucide-react';
 
 import useSettingsStore from '../../../shared/store/useSettingsStore';
@@ -34,30 +34,11 @@ export default function PdfReader({ chapter }: { chapter: ChapterView }) {
     toc,
   } = usePdfNavigation({ chapter });
 
-  // Com o índice aberto, as setas não navegam
   useKeyboardNavigation({
     onNext: handleNextPage,
     onPrev: handlePrevPage,
     enabled: !isIndexOpen,
   });
-
-  // TODO: substituir pelo hook de save automático
-  const saveReadingProgress = useCallback(async () => {
-    if (!chapter.id || !chapter.serieName) return;
-
-    await window.electronAPI.chapters.saveLastRead(
-      chapter.serieName,
-      chapter.id,
-      currentPage,
-      totalPages,
-    );
-  }, [chapter, currentPage, totalPages, chapter.id, chapter.serieName]);
-
-  // Salva ao mudar de página (com debounce)
-  useEffect(() => {
-    const timer = setTimeout(saveReadingProgress, 2000);
-    return () => clearTimeout(timer);
-  }, [currentPage, saveReadingProgress]);
 
   return (
     <article className={styles.bookViewer}>

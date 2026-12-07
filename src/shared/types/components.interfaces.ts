@@ -5,6 +5,7 @@ import {
   LiteraturesAttributes,
   LiteratureChapterAttributes,
   viewData,
+  Locator,
 } from '@shared/types/serie-model.interfaces';
 import {
   Literatures,
@@ -200,10 +201,10 @@ export default interface CustomTimePickerProps {
 }
 
 export interface EpubViewerRef {
-  nextPage: () => void;
-  prevPage: () => void;
-  goToPage: (page: number) => void;
-  goToLocation: (href: string) => void;
+  next: () => void;
+  prev: () => void;
+  goTo: (l: Locator) => void;
+  onRelocated(cb: (l: Locator) => void): void;
 }
 
 export interface PdfViewerRef {

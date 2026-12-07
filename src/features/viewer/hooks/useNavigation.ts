@@ -20,12 +20,10 @@ export default function useNavigation(currentChapter: ChapterView) {
     const { serie } = useSerieStore.getState();
 
     try {
-      await window.electronAPI.chapters.saveLastRead(
-        currentChapter.serieName,
-        currentChapter.id,
-        currentChapter.currentPage,
-        currentChapter.quantityPages,
-      );
+      // await window.electronAPI.chapters.saveLastRead(
+      //   currentChapter.serieId,
+      //   currentChapter.id,
+      // );
 
       if (serie?.dataPath) {
         await window.electronAPI.history.addToHistory(serie.dataPath, currentChapter.id);
@@ -144,7 +142,7 @@ export default function useNavigation(currentChapter: ChapterView) {
     const { serie } = useSerieStore.getState();
 
     if (serie?.dataPath) {
-      const toSeriePage = await window.electronAPI.userAction.returnPage(
+      const toSeriePage = await window.electronAPI.series.returnPage(
         serie.dataPath,
         currentChapter.serieName,
       );

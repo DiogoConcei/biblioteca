@@ -10,6 +10,8 @@ import {
   ReadEvent,
   SerieHistoryEntry,
 } from '../../types/history.interfaces';
+import { APIResponse } from '../../types/electron-auxiliar.interfaces';
+
 export default class HistoryManager extends LibrarySystem {
   private readonly storageManager = StorageManager.getInstance();
   private readonly collectionManager: CollectionManager = new CollectionManager();
@@ -88,6 +90,106 @@ export default class HistoryManager extends LibrarySystem {
     await this.appendEvents(serie, [this.mountReadEvent(serie)]);
   }
 
+  public async historyControlBatch(
+    serie: graphSerie,
+    chapterIds: number[],
+    isRead: boolean,
+  ): Promise<boolean> {
+    const ids = new Set(chapterIds);
+
+    const changed = serie.chapters
+      .filter((c) => ids.has(c.id) && c.isRead !== isRead)
+      .sort((a, b) => a.order - b.order);
+
+    if (changed.length === 0) return isRead;
+
+    changed.forEach((c) => {
+      c.isRead = isRead;
+    });
+    this.recalcProgress(serie);
+
+    if (isRead) {
+      const base = Date.now();
+      const events: ReadEvent[] = changed.map((c, i) => ({
+        chapterId: c.id,
+        literatureForm: serie.literatureForm,
+        chapterName: c.name,
+        isRead: true,
+        readAt: new Date(base + i).toISOString(),
+        serieId: serie.id,
+      }));
+
+      const last = events[events.length - 1];
+      serie.readingData.lastChapterId = last.chapterId;
+      serie.readingData.lastReadAt = last.readAt;
+
+      await this.appendEvents(serie, events);
+    } else {
+      await this.removeFromHistory(serie);
+
+      const history: HistoryFile = await fse.readJSON(this.historyFile);
+      const summary = history.summaries.find((s) => s.serieId === serie.id);
+
+      serie.readingData.lastChapterId = summary?.lastChapterId ?? 0;
+      serie.readingData.lastReadAt = summary?.lastReadAt ?? '';
+    }
+
+    await this.storageManager.writeData(serie);
+    return isRead;
+  }
+
+  public async registerOpen(
+    serieId: number,
+    chapter_id: number,
+  ): Promise<APIResponse<void>> {
+    try {
+      const serieData = await this.storageManager.searchSerieById(serieId);
+
+      if (!serieData || !serieData.chapters) {
+        return { success: false, error: 'Falha em recuperar dados da série!' };
+      }
+
+      const chapter = serieData.chapters.find((c) => c.id === chapter_id);
+      if (!chapter) {
+        return { success: false, error: 'Capítulo não encontrado!' };
+      }
+
+      const updatedSerie = {
+        ...serieData,
+        readingData: {
+          ...serieData.readingData,
+          lastOpenedAt: new Date().toISOString(),
+          lastOpenedChapterId: chapter.id,
+        },
+      };
+
+      await this.storageManager.writeData(updatedSerie);
+
+      const history: HistoryFile = (await fse.pathExists(this.historyFile))
+        ? await this.readHistory()
+        : { summaries: [], events: [] };
+
+      const updatedSummary = this.mountSerieHistory(updatedSerie);
+      const index = history.summaries.findIndex((s) => s.serieId === serieId);
+
+      if (index >= 0) {
+        history.summaries[index] = updatedSummary;
+      } else {
+        history.summaries.push(updatedSummary);
+      }
+
+      history.summaries.sort(
+        (a, b) => new Date(b.lastOpenedAt).getTime() - new Date(a.lastOpenedAt).getTime(),
+      );
+
+      await this.collectionManager.updateRecentCollection(history.summaries);
+      await this.writer.write(this.historyFile, history);
+
+      return { success: true };
+    } catch (e) {
+      return { success: false, error: String(e) };
+    }
+  }
   private async removeFromHistory(serie: graphSerie): Promise<void> {
     try {
       const history: HistoryFile = await fse.readJSON(this.historyFile);
@@ -104,8 +206,12 @@ export default class HistoryManager extends LibrarySystem {
       const summary = history.summaries[summaryIndex];
       summary.chaptersRead = serie.chapters.filter((c) => c.isRead).length;
 
-      if (summary.chaptersRead === 0) {
+      if (summary.chaptersRead === 0 && !summary.lastOpenedChapterId) {
         history.summaries.splice(summaryIndex, 1);
+      } else if (summary.chaptersRead === 0 && summary.lastOpenedChapterId) {
+        summary.lastChapterId = 0;
+        summary.lastReadAt = '';
+        summary.lastChapterLabel = '';
       } else {
         const previousValidEvent = history.events.findLast((e) => e.serieId === serie.id);
 
@@ -137,6 +243,8 @@ export default class HistoryManager extends LibrarySystem {
       serieName: serie.name,
       totalChapters: serie.totalChapters,
       literatureForm: serie.literatureForm,
+      lastOpenedAt: serie.readingData.lastOpenedAt,
+      lastOpenedChapterId: serie.readingData.lastOpenedChapterId,
       lastChapterLabel: this.chapterLabel(serie, serie.readingData.lastChapterId),
     };
   }
@@ -157,7 +265,6 @@ export default class HistoryManager extends LibrarySystem {
       literatureForm: serie.literatureForm,
       chapterName: lastChapter.name,
       isRead: lastChapter.isRead,
-      lastPageRead: lastChapter.page.lastPageRead,
       readAt: serie.readingData.lastReadAt,
       serieId: serie.id,
     };
@@ -173,55 +280,6 @@ export default class HistoryManager extends LibrarySystem {
     } else {
       serie.metadata.status = ReadingStatus.PENDING;
     }
-  }
-
-  public async historyControlBatch(
-    serie: graphSerie,
-    chapterIds: number[],
-    isRead: boolean,
-  ): Promise<boolean> {
-    const ids = new Set(chapterIds);
-
-    const changed = serie.chapters
-      .filter((c) => ids.has(c.id) && c.isRead !== isRead)
-      .sort((a, b) => a.order - b.order);
-
-    if (changed.length === 0) return isRead;
-
-    changed.forEach((c) => {
-      c.isRead = isRead;
-    });
-    this.recalcProgress(serie);
-
-    if (isRead) {
-      const base = Date.now();
-      const events: ReadEvent[] = changed.map((c, i) => ({
-        chapterId: c.id,
-        literatureForm: serie.literatureForm,
-        chapterName: c.name,
-        isRead: true,
-        lastPageRead: c.page.lastPageRead,
-        readAt: new Date(base + i).toISOString(),
-        serieId: serie.id,
-      }));
-
-      const last = events[events.length - 1];
-      serie.readingData.lastChapterId = last.chapterId;
-      serie.readingData.lastReadAt = last.readAt;
-
-      await this.appendEvents(serie, events);
-    } else {
-      await this.removeFromHistory(serie);
-
-      const history: HistoryFile = await fse.readJSON(this.historyFile);
-      const summary = history.summaries.find((s) => s.serieId === serie.id);
-
-      serie.readingData.lastChapterId = summary?.lastChapterId ?? 0;
-      serie.readingData.lastReadAt = summary?.lastReadAt ?? '';
-    }
-
-    await this.storageManager.writeData(serie);
-    return isRead;
   }
 
   private async appendEvents(serie: graphSerie, events: ReadEvent[]): Promise<void> {
@@ -240,5 +298,9 @@ export default class HistoryManager extends LibrarySystem {
 
     await this.collectionManager.updateRecentCollection(history.summaries);
     await this.writer.write(this.historyFile, history);
+  }
+
+  private async readHistory(): Promise<HistoryFile> {
+    return await fse.readJson(this.historyFile);
   }
 }

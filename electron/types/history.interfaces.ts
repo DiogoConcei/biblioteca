@@ -18,12 +18,13 @@ export interface SerieHistoryEntry {
   lastReadAt: string;
   chaptersRead: number;
   totalChapters: number;
+  lastOpenedChapterId: number;
+  lastOpenedAt: string;
 }
 
 export interface ReadEvent {
   serieId: number;
   chapterName: string;
-  lastPageRead: number;
   literatureForm: LiteratureForm;
   isRead: boolean;
   chapterId: number;

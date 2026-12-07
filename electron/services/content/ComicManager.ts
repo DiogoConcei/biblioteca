@@ -1,6 +1,5 @@
 import path from 'path';
 import fse from 'fs-extra';
-
 import FileManager from '../FileManager.ts';
 import storageManager from '../StorageManager.ts';
 import ImageManager from '../processing/ImageManager.ts';
@@ -221,7 +220,12 @@ export default class ComicManager extends GraphSerie<Comic, ComicEdition> {
       language: serie.language,
       literatureForm: serie.literatureForm,
       chaptersRead: 0,
-      readingData: { lastChapterId: 1, lastReadAt: '' },
+      readingData: {
+        lastChapterId: 1,
+        lastOpenedAt: '',
+        lastOpenedChapterId: 0,
+        lastReadAt: '',
+      },
       chapters: [],
       childSeries: [],
       metadata: {
@@ -264,8 +268,8 @@ export default class ComicManager extends GraphSerie<Comic, ComicEdition> {
       createdAt,
       isRead: false,
       isDownloaded: 'not_downloaded',
+      reading: null,
       page: {
-        lastPageRead: 0,
         favoritePage: 0,
       },
     };

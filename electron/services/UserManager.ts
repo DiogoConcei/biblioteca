@@ -7,9 +7,8 @@ import {
   ReadableSerie,
   LastReadCandidate,
   Literatures,
+  LiteratureChapter,
 } from '../types/electron-auxiliar.interfaces';
-import { Comic, TieIn } from '../types/comic.interfaces';
-import { ReadingStatus } from '../../src/shared/types/series.interfaces';
 import FileManager from './FileManager';
 
 export default class UserManager extends FileSystem {
@@ -74,13 +73,15 @@ export default class UserManager extends FileSystem {
     }
   }
 
-  public mountChapterUrl(
-    serie: ReadableSerie,
-    chapterId: number,
-    chapterName: string,
-    lastPageRead: number,
-    isRead: boolean,
-  ): string {
-    return `/${encodeURIComponent(serie.name)}/${serie.id}/${encodeURIComponent(chapterName)}/${chapterId}/${lastPageRead}/${isRead}`;
+  public mountChapterUrl(serie: ReadableSerie, chapter: LiteratureChapter): string {
+    const anchor = chapter.reading?.anchor;
+
+    const position = !anchor
+      ? '0'
+      : anchor.kind === 'page'
+        ? String(anchor.page)
+        : encodeURIComponent(anchor.cfi);
+
+    return `/${encodeURIComponent(serie.name)}/${serie.id}/${encodeURIComponent(chapter.name)}/${chapter.id}/${position}/${chapter.isRead}`;
   }
 }

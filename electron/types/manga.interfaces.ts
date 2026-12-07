@@ -2,6 +2,7 @@ import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
   graphChapter,
   graphSerie,
+  ReadingState,
   ViewMode,
 } from '@shared/types/serie-model.interfaces';
 import {
@@ -29,8 +30,10 @@ export interface Manga extends graphSerie<MangaChapter> {
   chaptersRead: number;
   literatureForm: LiteratureForm;
   readingData: {
-    lastChapterId: number;
+    lastChapterId: number; // último lido por completo (como hoje)
     lastReadAt: string;
+    lastOpenedChapterId: number; // novo; 0 = nunca aberto
+    lastOpenedAt: string; // novo; '' = nunca aberto
   };
   metadata: {
     status: ReadingStatus;
@@ -61,11 +64,8 @@ export interface MangaChapter extends graphChapter {
   createdAt: string;
   isRead: boolean;
   isDownloaded: 'not_downloaded' | 'downloading' | 'downloaded';
-  page: {
-    lastPageRead: number;
-    favoritePage: number;
-    lastCfi?: string;
-  };
+  reading: ReadingState | null;
+  page: { favoritePage: number }; // lastPageRead e lastCfi saem
 }
 
 export interface MangaConfig {

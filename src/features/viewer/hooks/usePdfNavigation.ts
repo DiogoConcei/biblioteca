@@ -1,9 +1,20 @@
-import { useState, useRef, useCallback } from 'react';
+import {
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useEffect,
+  useImperativeHandle,
+} from 'react';
 
 import useSettingsStore from '@/shared/store/useSettingsStore';
 import { PdfViewerRef } from '@/shared/types/components.interfaces';
 import { ChapterView } from '../../../../electron/types/electron-auxiliar.interfaces';
 import { TocItem } from '../types/epub-types';
+import { Locator } from '@shared/types/serie-model.interfaces';
+
+import { ReaderAdapter, RelocatedCallback } from '../types/reader-types';
+import { getAdapter } from '../utils/viewer-utils';
 
 export default function usePdfNavigation({ chapter }: { chapter: ChapterView }) {
   const readingMode = useSettingsStore((state) => state.settings.viewer.readingMode);
@@ -12,27 +23,49 @@ export default function usePdfNavigation({ chapter }: { chapter: ChapterView }) 
   const [currentPage, setCurrentPage] = useState<number>(chapter.currentPage);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [toc, setToc] = useState<TocItem[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const adapterRef = useRef<ReaderAdapter>(null);
+  const listenerRef = useRef<RelocatedCallback | null>(null);
+
   const pdfRef = useRef<PdfViewerRef>(null);
 
-  const handleNextPage = (): void => {
-    if (currentPage + step < totalPages) {
-      setCurrentPage((p) => p + step);
-    } else if (currentPage < totalPages - 1) {
-      setCurrentPage(totalPages - 1);
-    }
-  };
-
-  const handlePrevPage = (): void => {
-    if (currentPage - step >= 0) {
-      setCurrentPage((p) => p - step);
-    } else if (currentPage > 0) {
-      setCurrentPage(0);
-    }
-  };
-
-  const handleGoToPage = (page: number): void => {
+  const handleGoToPage = useCallback((page: number): void => {
     setCurrentPage(page);
-  };
+  }, []);
+
+  const handleNextPage = useCallback((): void => {
+    setCurrentPage((p) => {
+      if (p + step < totalPages) {
+        return p + step;
+      } else if (p < totalPages - 1) {
+        return totalPages - 1;
+      }
+
+      return p;
+    });
+  }, [step, totalPages]);
+
+  const handlePrevPage = useCallback((): void => {
+    setCurrentPage((p) => {
+      if (p - step >= 0) {
+        return p - step;
+      } else if (p > 0) {
+        return 0;
+      }
+
+      return p;
+    });
+  }, [step]);
+
+  const goTo = useCallback(
+    (l: Locator) => {
+      if (l.kind === 'page') {
+        handleGoToPage(l.page);
+        return;
+      }
+    },
+    [handleGoToPage],
+  );
 
   const goToDestination = (item: TocItem): void => {
     if (pdfRef.current && item.dest) void pdfRef.current.goToDestination(item.dest);
@@ -42,9 +75,25 @@ export default function usePdfNavigation({ chapter }: { chapter: ChapterView }) 
     (_pdf: unknown, total: number, outline: TocItem[]) => {
       setTotalPages(total);
       setToc(outline);
+      setIsLoaded(true);
     },
     [],
   );
+
+  const adapter = useMemo(
+    () => getAdapter({ next: handleNextPage, prev: handlePrevPage, goTo, listenerRef }),
+    [handleNextPage, handlePrevPage, goTo],
+  );
+
+  useImperativeHandle(adapterRef, () => adapter, [adapter]);
+  useEffect(() => {
+    if (!isLoaded) return;
+    listenerRef.current?.({
+      kind: 'page',
+      page: currentPage,
+      percent: (currentPage + 1) / totalPages,
+    });
+  }, [currentPage, totalPages, isLoaded]);
 
   return {
     handleNextPage,
@@ -53,6 +102,9 @@ export default function usePdfNavigation({ chapter }: { chapter: ChapterView }) 
     handlePdfLoaded,
     goToDestination,
     setCurrentPage,
+    goTo,
+    isLoaded,
+    adapterRef,
     pdfRef,
     currentPage,
     totalPages,

@@ -6,9 +6,10 @@ import UserManager from '../services/UserManager.ts';
 import ManagerFactory from '../services/adapters/ManagerFactory.ts';
 import MediaFactory from '../services/adapters/MediaFactory.ts';
 import { MarkReadResult } from '../types/history.interfaces.ts';
-import { graphChapter } from '@shared/types/serie-model.interfaces';
+import { graphChapter, ReadingState } from '@shared/types/serie-model.interfaces';
 import {
   GetChapterResponse,
+  LiteratureChapter,
   Literatures,
 } from '../types/electron-auxiliar.interfaces.ts';
 import { ReadingStatus } from '../../src/shared/types/series.interfaces.ts';
@@ -140,79 +141,44 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
   );
 
   ipcMain.handle(
-    'chapter:save-last-read',
+    'reading:save',
     async (
       _event,
-      serieName: string,
+      serieId: number,
       chapter_id: number,
-      page_number: number,
-      totalPages: number,
-      cfi?: string,
-    ): Promise<APIResponse<LastReadResult>> => {
+      reader: ReadingState,
+    ): Promise<APIResponse<void>> => {
       try {
-        const dataPath = await fileManager.getDataPath(serieName);
+        const serieData = await storageManager.searchSerieById(serieId);
 
-        if (!dataPath) throw new Error('Caminho da série não encontrado');
+        if (!serieData || !serieData.chapters)
+          return { success: false, error: 'Falha em recuperar os dados da série :(' };
 
-        const serieData = (await storageManager.readSerieData(dataPath)) as Literatures;
+        let flag = false;
+        const updatedChapters = serieData.chapters.map((c) => {
+          if (c.id !== chapter_id) return c;
 
-        if (!serieData.chapters.length) throw new Error('Capítulos não encontrados');
-
-        let chapterFound = false;
-
-        const updatedChapters = serieData.chapters.map((chapter) => {
-          if (Number(chapter.id) !== Number(chapter_id)) return chapter;
-
-          chapterFound = true;
-
-          const isLastPage = page_number >= totalPages - 1;
-
+          flag = true;
           return {
-            ...chapter,
-            page: {
-              ...chapter.page,
-              lastPageRead: Math.max(chapter.page?.lastPageRead ?? 0, page_number),
-              lastCfi: cfi || chapter.page.lastCfi,
-            },
-            isRead: chapter.isRead || isLastPage,
+            ...c,
+            reading: reader,
           };
         });
 
-        if (!chapterFound) return { success: false, error: 'Capítulo não encontrado' };
+        if (!flag)
+          return {
+            success: false,
+            error: 'ocorreu um erro na atualização dos capítulos!',
+          };
 
-        const updatedReadingData = {
-          ...serieData.readingData,
-          lastChapterId: Math.max(serieData.readingData.lastChapterId ?? 0, chapter_id),
-        };
-
-        const updatedChaptersRead = updatedChapters.filter((c) => c.isRead).length;
-
-        let updatedStatus = serieData.metadata.status;
-        if (updatedChaptersRead === serieData.totalChapters) {
-          updatedStatus = ReadingStatus.COMPLETED;
-        } else if (
-          updatedStatus === ReadingStatus.COMPLETED &&
-          updatedChaptersRead < serieData.totalChapters
-        ) {
-          updatedStatus = ReadingStatus.IN_PROGRESS;
-        }
-
-        const updatedSerieData: Literatures = {
+        const updatedSerie: Literatures | TieIn = {
           ...serieData,
           chapters: updatedChapters,
-          chaptersRead: updatedChaptersRead,
-          readingData: updatedReadingData,
-          metadata: {
-            ...serieData.metadata,
-            status: updatedStatus,
-          },
         };
 
-        await storageManager.writeData(updatedSerieData);
-
+        await storageManager.writeData(updatedSerie);
         return { success: true };
       } catch (e) {
-        console.error('Erro ao salvar última página lida:', e);
         return { success: false, error: String(e) };
       }
     },
@@ -235,36 +201,29 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
           return { success: false, error: 'Esta série não possui capítulos.' };
         }
 
-        // 1) Qual capítulo abrir?
         const events = await historyManager.getReadEvents();
         const lastEvent = events.find((e) => e.serieId === serieId);
 
-        const target =
-          serie.chapters.find((c) => c.id === lastEvent?.chapterId) ?? serie.chapters[0];
+        // No handler 'chapter:acess-last-read':
+        const targetId =
+          serie.readingData.lastOpenedChapterId || serie.readingData.lastChapterId;
 
-        // 2) Ele já está extraído?
+        let target = serie.chapters.find((c) => c.id === targetId) ?? serie.chapters[0];
+
         if (target.isDownloaded !== 'downloaded') {
           await ManagerFactory.get(serie.literatureForm).createChapterById(
             serie.dataPath,
             target.id,
           );
 
-          // createChapterById leu e gravou o JSON por conta própria:
-          // o objeto `serie` que temos em memória ficou desatualizado.
           const fresh = await storageManager.readSerieData(serie.dataPath);
           if (!fresh) throw new Error('Falha ao recarregar a série após o download.');
+
           serie = fresh;
+          target = serie.chapters.find((c) => c.id === target.id) ?? target;
         }
 
-        // 3) Monta a URL com os dados do próprio capítulo
-        const url = userManager.mountChapterUrl(
-          serie,
-          target.id,
-          target.name,
-          target.page.lastPageRead,
-          target.isRead,
-        );
-
+        const url = userManager.mountChapterUrl(serie, target);
         return { success: true, data: { url, serie } };
       } catch (e) {
         console.error(`Erro ao acessar último capítulo lido: ${e}`);
@@ -273,89 +232,89 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
     },
   );
 
-  ipcMain.handle(
-    'chapter:get-next-chapter',
-    async (
-      _event,
-      serieName: string,
-      chapter_id: number,
-    ): Promise<APIResponse<{ url: string }>> => {
-      try {
-        const dataPath = await fileManager.getDataPath(serieName);
+  // ipcMain.handle(
+  //   'chapter:get-next-chapter',
+  //   async (
+  //     _event,
+  //     serieName: string,
+  //     chapter_id: number,
+  //   ): Promise<APIResponse<{ url: string }>> => {
+  //     try {
+  //       const dataPath = await fileManager.getDataPath(serieName);
 
-        const serieData = await storageManager.readSerieData(dataPath!);
+  //       const serieData = await storageManager.readSerieData(dataPath!);
 
-        if (!serieData) {
-          return { success: false, error: `Falha em recuperar dados` };
-        }
+  //       if (!serieData) {
+  //         return { success: false, error: `Falha em recuperar dados` };
+  //       }
 
-        const nextChapter = serieData.chapters.find(
-          (chapter) => Number(chapter.id) === Number(chapter_id),
-        );
+  //       const nextChapter = serieData.chapters.find(
+  //         (chapter) => Number(chapter.id) === Number(chapter_id),
+  //       );
 
-        if (!nextChapter) {
-          return { success: false, error: `Capítulo ${chapter_id} não encontrado` };
-        }
+  //       if (!nextChapter) {
+  //         return { success: false, error: `Capítulo ${chapter_id} não encontrado` };
+  //       }
 
-        const url = userManager.mountChapterUrl(
-          serieData,
-          nextChapter.id,
-          nextChapter.name,
-          nextChapter.page.lastPageRead,
-          nextChapter.isRead,
-        );
+  //       const url = userManager.mountChapterUrl(
+  //         serieData,
+  //         nextChapter.id,
+  //         nextChapter.name,
+  //         nextChapter.page.lastPageRead,
+  //         nextChapter.isRead,
+  //       );
 
-        return {
-          success: true,
-          data: { url },
-        };
-      } catch (e) {
-        return { success: false, error: String(e) };
-      }
-    },
-  );
+  //       return {
+  //         success: true,
+  //         data: { url },
+  //       };
+  //     } catch (e) {
+  //       return { success: false, error: String(e) };
+  //     }
+  //   },
+  // );
 
-  ipcMain.handle(
-    'chapter:get-prev-chapter',
-    async (
-      _event,
-      serieName: string,
-      chapter_id: number,
-    ): Promise<APIResponse<{ url: string }>> => {
-      try {
-        const dataPath = await fileManager.getDataPath(serieName);
+  // ipcMain.handle(
+  //   'chapter:get-prev-chapter',
+  //   async (
+  //     _event,
+  //     serieName: string,
+  //     chapter_id: number,
+  //   ): Promise<APIResponse<{ url: string }>> => {
+  //     try {
+  //       const dataPath = await fileManager.getDataPath(serieName);
 
-        const serieData = await storageManager.readSerieData(dataPath!);
+  //       const serieData = await storageManager.readSerieData(dataPath!);
 
-        if (!serieData) {
-          return { success: false, error: `Falha em recuperar dados` };
-        }
+  //       if (!serieData) {
+  //         return { success: false, error: `Falha em recuperar dados` };
+  //       }
 
-        const prevChapter = serieData.chapters.find(
-          (chapter) => Number(chapter.id) === Number(chapter_id),
-        );
+  //       const prevChapter = serieData.chapters.find(
+  //         (chapter) => Number(chapter.id) === Number(chapter_id),
+  //       );
 
-        if (!prevChapter) {
-          return { success: false, error: `Capítulo ${chapter_id} não encontrado` };
-        }
+  //       if (!prevChapter) {
+  //         return { success: false, error: `Capítulo ${chapter_id} não encontrado` };
+  //       }
 
-        const url = userManager.mountChapterUrl(
-          serieData,
-          prevChapter.id,
-          prevChapter.name,
-          prevChapter.page.lastPageRead,
-          prevChapter.isRead,
-        );
+  //       const url = userManager.mountChapterUrl(
+  //         serieData,
+  //         prevChapter.id,
+  //         prevChapter.name,
+  //         prevChapter.page.lastPageRead,
+  //         prevChapter.isRead,
+  //       );
 
-        return {
-          success: true,
-          data: { url },
-        };
-      } catch (e) {
-        return { success: false, error: String(e) };
-      }
-    },
-  );
+  //       return {
+  //         success: true,
+  //         data: { url },
+  //       };
+  //     } catch (e) {
+  //       return { success: false, error: String(e) };
+  //     }
+  //   },
+  // );
 
   ipcMain.handle(
     'chapter:reorder',

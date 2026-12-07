@@ -70,7 +70,6 @@ async function ensureAppFolders() {
   const userDataPath = app.getPath('userData');
   const storageFolder = path.join(userDataPath, 'storage');
 
-  // fse.mkdirp cria diretórios recursivamente. Podemos criar os mais profundos de uma vez.
   const foldersToCreate = [
     path.join(storageFolder, 'config', 'app'),
     path.join(storageFolder, 'config', 'comic'),
@@ -161,7 +160,7 @@ async function ensureAppFolders() {
         {
           summaries: [],
           events: [],
-        }, // Estrutura inicial obedecendo à interface HistoryFile
+        },
         { spaces: 2 },
       ),
     );
@@ -170,49 +169,13 @@ async function ensureAppFolders() {
   await Promise.all(fileWrites);
 }
 
-function createWindow() {
-  win = new BrowserWindow({
-    icon: path.join(process.env.VITE_PUBLIC || '', 'electron-vite.svg'),
-    frame: false,
-    show: false, // Inicia oculta
-    backgroundColor: '#131313', // Cor do fundo da sua Home (ajuste se necessário)
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.mjs'),
-      allowRunningInsecureContent: false,
-      webSecurity: true,
-      nodeIntegration: false,
-      contextIsolation: true,
-    },
-  });
-
-  downloadManager = new DownloadManager(win);
-
-  // Exibe a janela apenas quando o conteúdo inicial estiver renderizado
-  win.once('ready-to-show', () => {
-    if (win) {
-      win.show();
-      win.focus();
-    }
-  });
-
-  win.webContents.on('did-finish-load', () => {
-    win?.webContents.send('main-process-message', new Date().toLocaleString());
-  });
-
-  if (VITE_DEV_SERVER_URL) {
-    // Dev mode
-    win.loadURL(VITE_DEV_SERVER_URL);
-  } else {
-    // Production
-    win.loadFile(path.join(__dirname, '../dist/index.html'));
-  }
-
-  ipcMain.handle('window:minimize', async () => {
-    if (win) win.minimize();
+function registerWindowHandlers() {
+  ipcMain.handle('window:minimize', () => {
+    win?.minimize();
     return true;
   });
 
-  ipcMain.handle('window:toggle-maximize', async () => {
+  ipcMain.handle('window:toggle-maximize', () => {
     if (!win) return false;
 
     if (win.isMaximized()) {
@@ -224,11 +187,64 @@ function createWindow() {
     return win.isMaximized();
   });
 
-  ipcMain.handle('window:close', async () => {
-    if (win) win.close();
-
+  ipcMain.handle('window:close', () => {
+    win?.close();
     return true;
   });
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    icon: path.join(process.env.VITE_PUBLIC || '', 'electron-vite.svg'),
+    frame: false,
+    show: false,
+    backgroundColor: '#131313',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.mjs'),
+      allowRunningInsecureContent: false,
+      webSecurity: true,
+      nodeIntegration: false,
+      contextIsolation: true,
+    },
+  });
+
+  downloadManager = new DownloadManager(win);
+
+  win.once('ready-to-show', () => {
+    if (win) {
+      win.show();
+      win.focus();
+    }
+  });
+
+  let isClosing = false;
+
+  win.on('close', (event) => {
+    if (isClosing) return;
+    isClosing = true;
+
+    event.preventDefault();
+    win?.webContents.send('window:before-close');
+
+    const finishClose = () => {
+      clearTimeout(fallbackTimer);
+      ipcMain.removeListener('window:ready-to-close', finishClose);
+      win?.destroy();
+    };
+
+    const fallbackTimer = setTimeout(finishClose, 1500);
+    ipcMain.once('window:ready-to-close', finishClose);
+  });
+
+  win.webContents.on('did-finish-load', () => {
+    win?.webContents.send('main-process-message', new Date().toLocaleString());
+  });
+
+  if (VITE_DEV_SERVER_URL) {
+    win.loadURL(VITE_DEV_SERVER_URL);
+  } else {
+    win.loadFile(path.join(__dirname, '../dist/index.html'));
+  }
 }
 
 app.on('window-all-closed', () => {
@@ -245,13 +261,12 @@ app.on('activate', () => {
 });
 
 app.whenReady().then(async () => {
-  // Inicializamos as pastas vitais primeiro (é rápido com Promise.all)
   await ensureAppFolders().catch((err) => console.error('Erro folders:', err));
   new ImageManager().clearSuggestedCovers().catch(console.error);
 
-  // Registros síncronos de handlers e protocolos
   mediaServer.register();
   registerHandlers();
+  registerWindowHandlers();
 
   createWindow();
 });

@@ -1,5 +1,7 @@
+import { Locator } from '@shared/types/serie-model.interfaces';
 import { ChapterView } from '../../../../electron/types/electron-auxiliar.interfaces';
-import { TocItem } from '../types/epub-types';
+import { EpubRendition, Locations, TocItem } from '../types/epub-types';
+import { GetAdapterParams, ReaderAdapter } from '../types/reader-types';
 
 export const getLocalUrl = (pathStr: string): string => {
   if (!pathStr || pathStr.startsWith('lib-media://') || pathStr.startsWith('data:'))
@@ -21,11 +23,8 @@ export const epubUrl = (chapter: ChapterView): string | null => {
   return null;
 };
 
-// Tira a âncora e a barra inicial: "./Text/cap3.xhtml#s1" -> "Text/cap3.xhtml"
 const normalizeHref = (href: string) => href.split('#')[0].replace(/^\.?\//, '');
 
-// O href do sumário e o da seção atual podem ter pastas diferentes
-// ("cap3.xhtml" vs "Text/cap3.xhtml"), então comparamos pelo final do caminho
 const isSameFile = (a: string, b: string) =>
   a === b || a.endsWith(`/${b}`) || b.endsWith(`/${a}`);
 
@@ -35,4 +34,26 @@ export const findChapterLabel = (toc: TocItem[], currentHref: string): string =>
 
   const item = toc.find((t) => t.href && isSameFile(normalizeHref(t.href), current));
   return (item?.label || item?.title || '').trim();
+};
+
+export const getAdapter = ({
+  next,
+  prev,
+  goTo,
+  listenerRef,
+}: GetAdapterParams): ReaderAdapter => ({
+  next,
+  prev,
+  goTo,
+  onRelocated: (cb) => {
+    listenerRef.current = cb;
+  },
+});
+
+export const toEpubLocator = (locations: Locations, cfi: string): Locator => {
+  return {
+    kind: 'cfi',
+    cfi: cfi,
+    percent: Math.min(1, Math.max(0, locations.percentageFromCfi(cfi))),
+  };
 };

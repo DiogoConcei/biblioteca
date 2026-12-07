@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { List } from 'lucide-react';
 
 import useSettingsStore from '../../../shared/store/useSettingsStore';
@@ -12,25 +12,23 @@ import { ChapterView } from '../../../../electron/types/electron-auxiliar.interf
 import ReaderIndex from './ReaderIndex';
 import UnsupportedFile from './UnsupportedFile';
 import styles from './BookViewer.module.scss';
+import { useAutoSave } from '../hooks/useSave';
 
 export default function EpubReader({ chapter }: { chapter: ChapterView }) {
   const { settings } = useSettingsStore();
   const epubSettings = settings.viewer.epub;
 
-  // O EPUB não usa zoom; fica aqui só porque o ViewerMenu recebe scale/setScale
   const [scale, setScale] = useState<number>(1.2);
 
   const [isIndexOpen, setIsIndexOpen] = useState(false);
   const indexRef = useClickOutside<HTMLDivElement>(() => setIsIndexOpen(false));
 
   const {
-    epubRef,
     handleNextPage,
     handlePrevPage,
-    handleGoToPage,
     handleLocationChange,
     handleTocLoaded,
-    goToLocation,
+    epubRef,
     currentPage,
     currentChapterLabel,
     currentCfi,
@@ -41,24 +39,17 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
 
   const url = epubUrl(chapter);
 
-  // TODO: substituir pelo hook de save automático
-  const saveReadingProgress = useCallback(async () => {
-    if (!chapter.id || !chapter.serieName) return;
+  const { scheduleSave, flush } = useAutoSave({
+    serieId: chapter.serieId,
+    chapterId: chapter.id,
+    enabled: true,
+  });
 
-    await window.electronAPI.chapters.saveLastRead(
-      chapter.serieName,
-      chapter.id,
-      currentPage,
-      totalPages,
-      currentCfi || undefined,
-    );
-  }, [chapter, currentPage, totalPages, currentCfi, chapter.id, chapter.serieName]);
-
-  // Salva ao mudar de página ou CFI (com debounce)
   useEffect(() => {
-    const timer = setTimeout(saveReadingProgress, 2000);
-    return () => clearTimeout(timer);
-  }, [currentPage, currentCfi, saveReadingProgress]);
+    epubRef.current?.onRelocated((locator) => {
+      scheduleSave(locator);
+    });
+  }, [epubRef, scheduleSave]);
 
   return (
     <article className={styles.bookViewer}>
@@ -102,15 +93,14 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
           TamPages={totalPages}
           nextPage={handleNextPage}
           prevPage={handlePrevPage}
-          goToPage={handleGoToPage}
+          goToPage={() => {}}
           percent={readingPercent ?? undefined}
-          chapterLabel={currentChapterLabel ?? undefined}
         />
 
         {isIndexOpen && (
           <ReaderIndex
             toc={toc}
-            onSelectItem={goToLocation}
+            onSelectItem={() => {}}
             onClose={() => setIsIndexOpen(false)}
             indexRef={indexRef}
           />

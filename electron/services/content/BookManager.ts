@@ -6,8 +6,8 @@ import StorageManagerInstance from '../StorageManager';
 import CollectionManager from './CollectionManager';
 import GraphSerie from '../abstract/GraphSerie';
 import ImageManager from '../processing/ImageManager';
-import { Book, BookChapter } from '../../types/book.interfaces';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { Book, BookChapter } from '../../types/book.interfaces';
 import { SerieForm } from '../../../src/shared/types/series.interfaces';
 import ArchiveManager from '../processing/ArchiveManager';
 import PdfManager from '../processing/PdfManager';
@@ -37,13 +37,15 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
       chapterNumber: { label: '', value: 0 },
       serieName,
       name,
+      coverImage: '',
       sanitizedName: this.fileManager.sanitizeFilename(name),
       archivesPath: filePath,
       chapterPath: filePath,
       createdAt: new Date().toISOString(),
       isRead: false,
+      reading: null,
       isDownloaded: 'downloaded',
-      page: { lastPageRead: 0, favoritePage: 0 },
+      page: { favoritePage: 0 },
     };
   }
 
@@ -118,7 +120,12 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
       literatureForm: LiteratureForm.BOOK,
       totalChapters: chapters.length,
       chaptersRead: 0,
-      readingData: { lastChapterId: 1, lastReadAt: now },
+      readingData: {
+        lastChapterId: 1,
+        lastOpenedAt: '',
+        lastOpenedChapterId: 0,
+        lastReadAt: now,
+      },
       chapters,
       metadata: {
         status: serie.readingStatus,

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { TocItem } from '../types/epub-types';
 import { EpubViewerRef } from '@/shared/types/components.interfaces';
 import { ChapterView } from '../../../../electron/types/electron-auxiliar.interfaces';
@@ -26,33 +26,27 @@ export default function useEpubNavigation({ chapter }: { chapter: ChapterView })
     setCurrentChapterLabel(chapterLabel);
   };
 
-  const handleNextPage = (): void => {
-    if (epubRef.current) epubRef.current.nextPage();
-  };
+  const handleNextPage = useCallback((): void => {
+    if (epubRef.current) epubRef.current.next();
+  }, []);
 
-  const handlePrevPage = (): void => {
-    if (epubRef.current) epubRef.current.prevPage();
-  };
-
-  const handleGoToPage = (page: number): void => {
-    if (epubRef.current) epubRef.current.goToPage(page);
-  };
+  const handlePrevPage = useCallback((): void => {
+    if (epubRef.current) epubRef.current.prev();
+  }, []);
 
   const handleTocLoaded = (tocData: TocItem[]): void => {
     setToc(tocData);
   };
 
-  const goToLocation = (item: TocItem): void => {
-    if (epubRef.current && item.href) epubRef.current.goToLocation(item.href);
-  };
+  useEffect(() => {
+    epubRef.current?.onRelocated((l) => console.log('relocated', l));
+  }, []);
 
   return {
     handleNextPage,
     handlePrevPage,
-    handleGoToPage,
     handleLocationChange,
     handleTocLoaded,
-    goToLocation,
     epubRef,
     currentPage,
     currentChapterLabel,

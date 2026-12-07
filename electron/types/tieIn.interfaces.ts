@@ -24,10 +24,11 @@ export interface TieIn {
   literatureForm: LiteratureForm;
   chapters: ComicEdition[];
   readingData: {
-    lastChapterId: number;
+    lastChapterId: number; // último lido por completo (como hoje)
     lastReadAt: string;
+    lastOpenedChapterId: number; // novo; 0 = nunca aberto
+    lastOpenedAt: string; // novo; '' = nunca aberto
   };
-
   genre: string;
   author: string;
   language: string;

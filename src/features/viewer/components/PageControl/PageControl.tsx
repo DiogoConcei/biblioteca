@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 
 import styles from './PageControl.module.scss';
 import { PageControlProps } from '@/shared/types/components.interfaces';
@@ -12,64 +12,71 @@ export default function PageControl({
   prevPage,
   goToPage,
   percent,
-  chapterLabel,
 }: PageControlProps) {
-  const [progress, setProgress] = useState(currentPage / TamPages);
   const readingMode = useSettingsStore((state) => state.settings.viewer.readingMode);
   const step = readingMode === 'double' ? 2 : 1;
+  const isEpub = percent !== undefined;
 
-  useEffect(() => {
-    setProgress(currentPage / TamPages);
-  }, [currentPage, TamPages]);
-
-  const handleNextPage = () => {
-    nextPage();
-  };
-
-  const handlePrevPage = () => {
-    prevPage();
-  };
+  const progress = useMemo(() => {
+    if (isEpub) {
+      return percent >= 0 ? Math.min(Math.max(percent / 100, 0), 1) : 0;
+    }
+    if (TamPages <= 1) return 0;
+    return Math.min(Math.max(currentPage / (TamPages - 1), 0), 1);
+  }, [isEpub, percent, currentPage, TamPages]);
 
   return (
     <div
       className={styles.secondInfo}
       style={{ '--progress': `${progress}` } as React.CSSProperties}
     >
-      <ChevronLeft onClick={handlePrevPage} />
+      <button
+        type="button"
+        className={styles.navBtn}
+        onClick={prevPage}
+        aria-label="Página anterior"
+      >
+        <ChevronLeft size={18} />
+      </button>
+
       <div className={styles.pageProgress}>
-        {percent !== undefined && percent >= 0 ? (
-          <div className={styles.epubProgress}>
-            {chapterLabel && <span className={styles.chapterLabel}>{chapterLabel}</span>}
-            <span className={styles.percent}>{percent}%</span>
-          </div>
-        ) : percent === -1 ? (
-          <span className={styles.percent}>...</span>
-        ) : (
-          <p>
-            {readingMode === 'double'
+        <span className={styles.counter}>
+          {isEpub
+            ? percent >= 0
+              ? `${Math.round(percent)}%`
+              : '...'
+            : readingMode === 'double'
               ? `${currentPage + 1}-${Math.min(currentPage + 2, TamPages)}`
               : currentPage + 1}
-          </p>
-        )}
+        </span>
+
         <input
           type="range"
           min={0}
-          max={TamPages - 1}
+          max={Math.max(TamPages - 1, 0)}
           step={step}
           value={currentPage}
+          disabled={TamPages <= 1}
           onChange={(e) => {
             const newPage = Number(e.target.value);
-            if (newPage !== currentPage) {
-              if (goToPage) {
-                goToPage(newPage);
-              }
+            if (newPage !== currentPage && goToPage) {
+              goToPage(newPage);
             }
           }}
           className={styles.rangeSlider}
         />
-        <p>{TamPages}</p>
+
+        {TamPages > 0 && <span className={styles.total}>{TamPages}</span>}
       </div>
-      <ChevronRight onClick={handleNextPage} />
+
+      <button
+        type="button"
+        className={styles.navBtn}
+        onClick={nextPage}
+        aria-label="Próxima página"
+      >
+        <ChevronRight size={18} />
+      </button>
     </div>
   );
 }

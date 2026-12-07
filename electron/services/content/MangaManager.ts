@@ -38,9 +38,9 @@ export default class MangaManager extends GraphSerie<Manga, MangaChapter> {
       isRead: false,
       isDownloaded: 'not_downloaded',
       page: {
-        lastPageRead: 0,
         favoritePage: 0,
       },
+      reading: null,
       chapterNumber: {
         label: '',
         value: 0,
@@ -106,7 +106,12 @@ export default class MangaManager extends GraphSerie<Manga, MangaChapter> {
       language: serie.language,
       literatureForm: serie.literatureForm,
       chaptersRead: 0,
-      readingData: { lastChapterId: 1, lastReadAt: '' },
+      readingData: {
+        lastChapterId: 1,
+        lastOpenedAt: '',
+        lastOpenedChapterId: 0,
+        lastReadAt: '',
+      },
       chapters: [],
       metadata: {
         status: serie.readingStatus,

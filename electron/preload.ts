@@ -1,61 +1,48 @@
 import { ipcRenderer, contextBridge, webUtils } from 'electron';
-import { MarkReadResult } from './types/history.interfaces.ts';
-import { graphSerie, viewData } from '@shared/types/serie-model.interfaces';
-import {
-  APIResponse,
-  LiteratureChapter,
-  Literatures,
-  ChapterResponse,
-  GetChapterResponse,
-} from './types/electron-auxiliar.interfaces.ts';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { ReadingState } from '@shared/types/serie-model.interfaces';
+import { viewData } from '@shared/types/serie-model.interfaces';
+import {
+  Collection,
+  SerieInCollection,
+  ScrapedMetadata,
+} from '../src/shared/types/collections.interfaces.ts';
 import {
   SerieData,
   SerieEditForm,
   SerieForm,
 } from '../src/shared/types/series.interfaces.ts';
 import {
+  APIResponse,
+  Literatures,
+  SuggestedCover,
+} from './types/electron-auxiliar.interfaces.ts';
+import {
+  MarkReadResult,
+  LastReadResult,
+  SerieHistoryEntry,
+} from './types/history.interfaces.ts';
+import { MediaContent } from './types/media.interfaces.ts';
+import { ComicTieIn, TieIn } from './types/tieIn.interfaces.ts';
+import {
   ProcessedUploadResult,
   ChapterUploadPayload,
   ProcessedChapterResult,
 } from './types/upload.interfaces.ts';
-import {
-  CreateCollectionDTO,
-  Collection,
-  SerieInCollection,
-  ScrapedMetadata,
-} from '../src/shared/types/collections.interfaces.ts';
-import { LastReadResult } from './types/history.interfaces.ts';
-import { ComicTieIn, TieIn } from './types/tieIn.interfaces.ts';
-import { SerieHistoryEntry } from './types/history.interfaces.ts';
-import { SuggestedCover } from './types/electron-auxiliar.interfaces.ts';
-import { MediaContent } from './types/media.interfaces.ts';
 
-// --------- Expose some API to the Renderer process ---------
 contextBridge.exposeInMainWorld('electronAPI', {
-  on(...args: Parameters<typeof ipcRenderer.on>) {
-    const [channel, listener] = args;
-    return ipcRenderer.on(channel, (event, ...args) => listener(event, ...args));
-  },
-  off(...args: Parameters<typeof ipcRenderer.off>) {
-    const [channel, ...omit] = args;
-    return ipcRenderer.off(channel, ...omit);
-  },
-  send(...args: Parameters<typeof ipcRenderer.send>) {
-    const [channel, ...omit] = args;
-    return ipcRenderer.send(channel, ...omit);
-  },
-  invoke(...args: Parameters<typeof ipcRenderer.invoke>) {
-    const [channel, ...omit] = args;
-    return ipcRenderer.invoke(channel, ...omit);
-  },
-
-  emit: (channel: string, ...args: unknown[]) => ipcRenderer.send(channel, ...args),
-
   windowAction: {
     minimize: () => ipcRenderer.invoke('window:minimize'),
     toggleMaximize: () => ipcRenderer.invoke('window:toggle-maximize'),
     close: () => ipcRenderer.invoke('window:close'),
+    onBeforeClose: (callback: () => void): (() => void) => {
+      const listener = () => callback();
+      ipcRenderer.on('window:before-close', listener);
+      return () => ipcRenderer.removeListener('window:before-close', listener);
+    },
+    confirmReadyToClose: (): void => {
+      ipcRenderer.send('window:ready-to-close');
+    },
   },
 
   system: {
@@ -96,42 +83,43 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   webUtilities: {
     getPathForFile: (file: File): string => webUtils.getPathForFile(file),
-    readFileAsDataUrl: (path: string) =>
+    readFileAsDataUrl: (path: string): Promise<string> =>
       ipcRenderer.invoke('web:readFileAsDataUrl', path),
   },
 
   upload: {
     processFiles: (filePaths: string[]): Promise<APIResponse<ProcessedUploadResult>> =>
       ipcRenderer.invoke('upload:process-files', filePaths),
+    processSeries: (filePaths: string[]): Promise<APIResponse<SerieData[]>> =>
+      ipcRenderer.invoke('upload:process-series', filePaths),
     uploadSerie: (serieData: SerieForm): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('upload:process-serie', serieData),
     uploadSeries: (serieData: SerieForm[]): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('upload:process-series', serieData),
-    uploadChapter: async (
+    uploadChapter: (
       chapterData: ChapterUploadPayload,
     ): Promise<APIResponse<ProcessedChapterResult>> =>
       ipcRenderer.invoke('chapter:upload-chapter', chapterData),
-    suggestCovers: async (
+    suggestCovers: (
       oldPath: string,
       type: LiteratureForm,
     ): Promise<APIResponse<SuggestedCover[]>> =>
       ipcRenderer.invoke('upload:suggest-cover', oldPath, type),
-
     clearSuggestedCovers: (): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('upload:clear-temp-covers'),
   },
 
   series: {
-    getSeries: async (): Promise<APIResponse<viewData[]>> =>
+    getSeries: (): Promise<APIResponse<viewData[]>> =>
       ipcRenderer.invoke('serie:get-all'),
-    getSerie: async (
+    getSerie: (
       serieName: string,
       literatureForm: string,
     ): Promise<APIResponse<Literatures | TieIn>> =>
       ipcRenderer.invoke('serie:get', serieName, literatureForm),
-    createTieIn: async (childSerie: ComicTieIn): Promise<APIResponse<string | null>> =>
+    createTieIn: (childSerie: ComicTieIn): Promise<APIResponse<string | null>> =>
       ipcRenderer.invoke('serie:create-TieIn', childSerie),
-    serieToCollection: async (
+    serieToCollection: (
       dataPath: string,
       collectionName: string,
     ): Promise<APIResponse<void>> =>
@@ -142,105 +130,47 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.invoke('serie:favorite', dataPath),
     updateSerie: (data: SerieEditForm): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('serie:update-serie', data),
+    returnPage: (dataPath: string, serieName?: string): Promise<APIResponse<string>> =>
+      ipcRenderer.invoke('chapter:return-page', dataPath, serieName),
   },
 
   chapters: {
-    getChapter: async (
+    getChapter: (
       serieName: string,
       chapter_id: number,
     ): Promise<APIResponse<MediaContent>> =>
       ipcRenderer.invoke('chapter:get-single', serieName, chapter_id),
-    saveLastRead: async (
-      serieName: string,
+    saveLastRead: (
+      serieId: number,
       chapter_id: number,
-      page_number: number,
-      totalPages: number,
-      lastCfi?: string,
+      reader: ReadingState,
     ): Promise<APIResponse<void>> =>
-      ipcRenderer.invoke(
-        'chapter:save-last-read',
-        serieName,
-        chapter_id,
-        page_number,
-        totalPages,
-        lastCfi,
-      ),
-    acessLastRead: async (serieId: number): Promise<APIResponse<LastReadResult>> =>
+      ipcRenderer.invoke('reading:save', serieId, chapter_id, reader),
+    acessLastRead: (serieId: number): Promise<APIResponse<LastReadResult>> =>
       ipcRenderer.invoke('chapter:acess-last-read', serieId),
-    getNextChapter: async (
+    getNextChapter: (
       serieName: string,
       chapter_id: number,
     ): Promise<APIResponse<{ url: string }>> =>
       ipcRenderer.invoke('chapter:get-next-chapter', serieName, chapter_id),
-    getPrevChapter: async (
+    getPrevChapter: (
       serieName: string,
       chapter_id: number,
     ): Promise<APIResponse<{ url: string }>> =>
       ipcRenderer.invoke('chapter:get-prev-chapter', serieName, chapter_id),
-    reorderChapters: async (
+    reorderChapters: (
       dataPath: string,
       newOrderIds: number[],
     ): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('chapter:reorder', dataPath, newOrderIds),
-    getBySerie: async (serieId: number): Promise<APIResponse<graphSerie[]>> =>
-      ipcRenderer.invoke('chapter:get-by-serie', serieId),
-  },
-
-  collections: {
-    getCollections: async (): Promise<APIResponse<Collection[]>> =>
-      ipcRenderer.invoke('collection:get-all'),
-    updateCollectionCover: async (
-      collectionName: string,
-      cover: string,
-    ): Promise<APIResponse<Collection[]>> =>
-      ipcRenderer.invoke('collection:update-collection-cover', collectionName, cover),
-    // quicklyCreate: async (collectionName: string): Promise<APIResponse<boolean>> =>
-    //   ipcRenderer.invoke('collection:quickly-create', collectionName),
-    // createCollection: async (
-    //   collection: CreateCollectionDTO,
-    // ): Promise<APIResponse<void>> => ipcRenderer.invoke('collection:create', collection),
-    // deleteCollection: async (collectionName: string): Promise<APIResponse<void>> =>
-    //   ipcRenderer.invoke('collection:delete', collectionName),
-    // updateCollection: async (
-    //   collectionName: string,
-    //   payload: Partial<Pick<Collection, 'description' | 'coverImage' | 'name'>>,
-    // ): Promise<APIResponse<void>> =>
-    //   ipcRenderer.invoke('collection:update', collectionName, payload),
-    // removeSerie: async (collectionName: string, serieId: number): Promise<boolean> =>
-    //   ipcRenderer.invoke('collection:remove-serie', collectionName, serieId),
-    // reorderSeries: async (
-    //   collectionName: string,
-    //   orderedSeriesIds: number[],
-    // ): Promise<APIResponse<void>> =>
-    //   ipcRenderer.invoke('collection:reorder-series', collectionName, orderedSeriesIds),
-    // updateSerieBackground: async (
-    //   collectionName: string,
-    //   serieId: number,
-    //   path: string | null,
-    // ): Promise<APIResponse<void>> =>
-    //   ipcRenderer.invoke(
-    //     'collection:update-serie-background',
-    //     collectionName,
-    //     serieId,
-    //     path,
-    //   ),
-    // getFavSeries: async (): Promise<APIResponse<Collection>> =>
-    //   ipcRenderer.invoke('collection:get-all-fav'),
-  },
-
-  userAction: {
-    markRead: async (
+    getBySerie: (serieId: number) => ipcRenderer.invoke('chapter:get-by-serie', serieId),
+    markRead: (
       dataPath: string,
       chapter_id: number,
       isRead: boolean,
     ): Promise<APIResponse<MarkReadResult>> =>
       ipcRenderer.invoke('chapter:mark-read', dataPath, chapter_id, isRead),
-    returnPage: async (
-      dataPath: string,
-      serieName?: string,
-    ): Promise<APIResponse<string>> =>
-      ipcRenderer.invoke('chapter:return-page', dataPath, serieName),
-    markReadBatch: async (
+    markReadBatch: (
       dataPath: string,
       chapterIds: number[],
       isRead: boolean,
@@ -248,30 +178,30 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.invoke('chapter:mark-read-batch', dataPath, chapterIds, isRead),
   },
 
-  download: {
-    singleDownload: async (
-      dataPath: string,
-      chapter_id: number,
-    ): Promise<APIResponse<void>> =>
-      ipcRenderer.invoke('download:single', dataPath, chapter_id),
-    singleRemove: async (
-      dataPath: string,
-      chapter_id: number,
-    ): Promise<APIResponse<void>> =>
-      ipcRenderer.invoke('download:delete', dataPath, chapter_id),
+  collections: {
+    getCollections: (): Promise<APIResponse<Collection[]>> =>
+      ipcRenderer.invoke('collection:get-all'),
+    updateCollectionCover: (
+      collectionName: string,
+      cover: string,
+    ): Promise<APIResponse<Collection[]>> =>
+      ipcRenderer.invoke('collection:update-collection-cover', collectionName, cover),
+  },
 
+  download: {
+    singleDownload: (dataPath: string, chapter_id: number): Promise<APIResponse<void>> =>
+      ipcRenderer.invoke('download:single', dataPath, chapter_id),
+    singleRemove: (dataPath: string, chapter_id: number): Promise<APIResponse<void>> =>
+      ipcRenderer.invoke('download:delete', dataPath, chapter_id),
     multipleDownload: (dataPath: string, chapterIds: number[]) =>
       ipcRenderer.invoke('donwload:multiple', dataPath, chapterIds),
-
-    readingDownload: async (
+    readingDownload: (
       serieName: string,
       chapter_id: number,
     ): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('download:reading', serieName, chapter_id),
-    checkDownload: async (serieName: string, chapter_id: number): Promise<boolean> =>
+    checkDownload: (serieName: string, chapter_id: number): Promise<boolean> =>
       ipcRenderer.invoke('download:check', serieName, chapter_id),
-
-    // Novos métodos do DownloadManager
     getTasks: () => ipcRenderer.invoke('download:get-tasks'),
     addTask: (taskData: string) => ipcRenderer.invoke('download:add-task', taskData),
     pauseTask: (taskId: string) => ipcRenderer.invoke('download:pause-task', taskId),
@@ -284,6 +214,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.invoke('history:get-recents', limit),
     addToHistory: (dataPath: string, chapterId: number): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('history:add-to-history', dataPath, chapterId),
+    updateHistory: (serieId: number, chapterId: number): Promise<APIResponse<void>> =>
+      ipcRenderer.invoke('history:update-history', serieId, chapterId),
   },
 
   image: {
@@ -308,7 +240,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
 
   metadata: {
-    fetchMetadata: async (
+    fetchMetadata: (
       title: string,
       type: 'manga' | 'comic',
       year?: number,

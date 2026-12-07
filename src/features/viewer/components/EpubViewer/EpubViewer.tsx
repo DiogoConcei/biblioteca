@@ -5,36 +5,45 @@ import { EpubViewerRef } from '@/shared/types/components.interfaces';
 import Loading from '@/shared/components/Loading/Loading';
 import { THEME_COLORS } from '../../constants/epub-constants';
 import { EpubRendition, EpubViewerProps, TocItem } from '../../types/epub-types';
-import { findChapterLabel } from '../../utils/viewer-utils';
+import { findChapterLabel, getAdapter, toEpubLocator } from '../../utils/viewer-utils';
 import styles from './EpubViewer.module.scss';
+import { Locator } from '@shared/types/serie-model.interfaces';
+import { RelocatedCallback } from '../../types/reader-types';
+
+// Adicione junto aos tipos no topo do arquivo
+type RenditionWithHooks = EpubRendition & {
+  hooks?: {
+    content?: {
+      register: (callback: (contents: { document: Document }) => void) => void;
+    };
+  };
+};
 
 const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
   ({ url, lastCfi, settings, readingMode, onLocationChange, onTocLoaded }, ref) => {
     const renditionRef = useRef<EpubRendition | null>(null);
+    const listenerRef = useRef<RelocatedCallback | null>(null);
     const tocRef = useRef<TocItem[]>([]);
     const [isReady, setIsReady] = useState(false);
     const [buffer, setBuffer] = useState<ArrayBuffer | null>(null);
     const [initialLocationLoaded, setInitialLocationLoaded] = useState(false);
 
-    useImperativeHandle(ref, () => ({
-      nextPage: () => {
-        void renditionRef.current?.next();
-      },
-      prevPage: () => {
-        void renditionRef.current?.prev();
-      },
-      goToPage: (page: number) => {
-        const rendition = renditionRef.current;
-        if (rendition && rendition.book.locations.length > 0) {
-          void rendition.display(rendition.book.locations.cfiFromLocation(page));
-        }
-      },
-      goToLocation: (href: string) => {
-        renditionRef.current?.display(href).catch((err) => {
-          console.error('[EPUB] Erro ao navegar para localização:', href, err);
-        });
-      },
-    }));
+    useImperativeHandle(ref, () =>
+      getAdapter({
+        next: () => {
+          void renditionRef.current?.next();
+        },
+        prev: () => {
+          void renditionRef.current?.prev();
+        },
+        goTo: (l: Locator) => {
+          if (l.kind === 'cfi') {
+            void renditionRef.current?.display(l.cfi);
+          }
+        },
+        listenerRef,
+      }),
+    );
 
     // Baixa o EPUB e guarda como ArrayBuffer
     useEffect(() => {
@@ -76,32 +85,58 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
         THEME_COLORS[settings.theme as keyof typeof THEME_COLORS] ?? THEME_COLORS.dark;
 
       rendition.themes.register('custom', {
+        html: {
+          margin: '0 !important',
+          padding: '0 !important',
+          height: '100% !important',
+        },
         body: {
           background: 'transparent !important',
           color: `${colors.text} !important`,
           padding: '40px 60px !important',
           'line-height': `${settings.lineHeight} !important`,
         },
+        // Sobrescreve o paddingLeft/paddingRight inline que o epub.js coloca na paginação
+        'body.epub-cover-page': {
+          padding: '0 !important',
+          margin: '0 !important',
+          height: '100% !important',
+          overflow: 'hidden !important',
+        },
+        'body.epub-cover-page > *': {
+          width: '100% !important',
+          height: '100% !important',
+          margin: '0 !important',
+          padding: '0 !important',
+        },
+        'body.epub-cover-page img': {
+          width: '100% !important',
+          height: '100% !important',
+          'max-width': 'none !important',
+          'max-height': 'none !important',
+          'object-fit': 'cover !important',
+          display: 'block !important',
+        },
         a: { color: `${colors.link} !important` },
-        'img, figure': {
+        'body:not(.epub-cover-page) img, body:not(.epub-cover-page) figure': {
           'max-width': '100% !important',
           height: 'auto !important',
         },
       });
+
       rendition.themes.select('custom');
     }, [settings, isReady, readingMode]);
-
-    // Utilitário
-    // Avisa o BookViewer da posição atual (página, total, %, capítulo)
     const emitLocation = (rendition: EpubRendition, cfi: string) => {
       const { locations } = rendition.book;
       const start = rendition.currentLocation()?.start;
 
-      // Locations ainda não geradas: progresso desconhecido
       if (!start || locations.total <= 0 || typeof start.location !== 'number') {
-        onLocationChange(cfi, 0, 1, -1, '');
         return;
       }
+
+      const locator = toEpubLocator(rendition.book.locations, cfi);
+
+      listenerRef.current?.(locator);
 
       onLocationChange(
         cfi,
@@ -118,6 +153,78 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
     const initializeBook = async (rendition: EpubRendition) => {
       try {
         await rendition.book.ready;
+
+        (rendition as RenditionWithHooks).hooks?.content?.register((contents) => {
+          const doc = contents.document;
+          const body = doc?.body;
+          if (!body) return;
+
+          const hasText = (body.textContent ?? '').trim().length > 0;
+          const svg = body.querySelector('svg');
+          const img = body.querySelector('img');
+
+          if (!hasText && (svg || img)) {
+            let applying = false;
+
+            const applyCoverCenter = () => {
+              if (applying) return;
+              applying = true;
+
+              try {
+                doc.documentElement.style.setProperty('margin', '0', 'important');
+                doc.documentElement.style.setProperty('padding', '0', 'important');
+                doc.documentElement.style.setProperty('height', '100%', 'important');
+
+                body.style.setProperty('column-width', 'auto', 'important');
+                body.style.setProperty('columns', 'auto', 'important');
+                body.style.setProperty('margin', '0', 'important');
+                body.style.setProperty('padding', '0', 'important');
+                body.style.setProperty('width', '100%', 'important');
+                body.style.setProperty('height', '100%', 'important');
+                body.style.setProperty('display', 'flex', 'important');
+                body.style.setProperty('align-items', 'center', 'important');
+                body.style.setProperty('justify-content', 'center', 'important');
+                body.style.setProperty('overflow', 'hidden', 'important');
+              } finally {
+                queueMicrotask(() => {
+                  applying = false;
+                });
+              }
+            };
+
+            applyCoverCenter();
+
+            const observer = new MutationObserver(() => applyCoverCenter());
+            observer.observe(body, { attributes: true, attributeFilter: ['style'] });
+
+            body.querySelectorAll('div, figure, p').forEach((el) => {
+              const htmlEl = el as HTMLElement;
+              htmlEl.style.setProperty('margin', '0', 'important');
+              htmlEl.style.setProperty('padding', '0', 'important');
+              htmlEl.style.setProperty('width', '100%', 'important');
+              htmlEl.style.setProperty('height', '100%', 'important');
+              htmlEl.style.setProperty('display', 'flex', 'important');
+              htmlEl.style.setProperty('align-items', 'center', 'important');
+              htmlEl.style.setProperty('justify-content', 'center', 'important');
+            });
+
+            if (svg) {
+              svg.style.setProperty('width', '100%', 'important');
+              svg.style.setProperty('height', '100%', 'important');
+              svg.style.setProperty('display', 'block', 'important');
+              svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+            }
+
+            if (img) {
+              img.style.setProperty('width', '100%', 'important');
+              img.style.setProperty('height', '100%', 'important');
+              img.style.setProperty('max-width', 'none', 'important');
+              img.style.setProperty('max-height', 'none', 'important');
+              img.style.setProperty('object-fit', 'cover', 'important');
+              img.style.setProperty('display', 'block', 'important');
+            }
+          }
+        });
         setIsReady(true);
 
         const target = lastCfi?.trim() || undefined;
@@ -127,11 +234,12 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
           console.error('[EPUB] Falha ao abrir posição inicial:', err);
           if (target) await rendition.display(); // tenta o início do livro
         }
-        setInitialLocationLoaded(true);
 
         if (rendition.book.spine.length > 0) {
           await rendition.book.locations.generate(1600);
         }
+
+        setInitialLocationLoaded(true);
 
         const cfi = rendition.currentLocation()?.start?.cfi;
         if (cfi) emitLocation(rendition, cfi);

@@ -1,14 +1,15 @@
 import { useEffect, useState, useMemo } from 'react';
 
-import { useUIStore } from '../store/useUIStore';
-import useSerieStore from '../store/useSerieStore';
-import {
-  APIResponse,
-  ChapterView,
-} from '../../../electron/types/electron-auxiliar.interfaces';
-import { ChapterResource, MediaContent } from '../../../electron/types/media.interfaces';
+import { useUIStore } from '../../../shared/store/useUIStore';
+import useSerieStore from '../../../shared/store/useSerieStore';
+import { ChapterView } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { ChapterResource } from '../../../../electron/types/media.interfaces';
 
-export default function useChapter(serieName: string, chapterId: number) {
+export default function useChapter(
+  serieName: string,
+  serieId: number,
+  chapterId: number,
+) {
   const setError = useUIStore((state) => state.setError);
 
   const chapters = useSerieStore((state) => state.chapters);
@@ -41,15 +42,13 @@ export default function useChapter(serieName: string, chapterId: number) {
             typeof res === 'string' ? res : res.path,
           );
 
-          setPages(pagesArray);
           setMediaType(response.data.type);
+          setPages(pagesArray);
           setOriginalPath(response.data.originalPath);
-          setLastCfi(response.lastCfi || chapter?.page?.lastCfi);
+          setLastCfi(response.lastCfi);
 
           const resolvedLastPage =
-            response.lastPageRead !== undefined
-              ? response.lastPageRead
-              : chapter?.page?.lastPageRead;
+            response.lastPageRead !== undefined ? response.lastPageRead : '';
 
           setLastPageRead(resolvedLastPage);
           setCurrentPage(resolvedLastPage ?? 0);
@@ -67,18 +66,13 @@ export default function useChapter(serieName: string, chapterId: number) {
     };
 
     fetchChapter();
-  }, [
-    serieName,
-    chapterId,
-    setError,
-    chapter?.page?.lastCfi,
-    chapter?.page?.lastPageRead,
-  ]);
+  }, [serieName, chapterId, setError, chapter]);
 
   return useMemo(
     () =>
       ({
         id: chapter?.id,
+        serieId: serieId,
         serieName,
         chapterName: chapter?.name,
         name: chapter?.name,

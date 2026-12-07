@@ -31,15 +31,17 @@ export interface EpubRendition {
   };
   book: {
     ready: Promise<void>;
-    locations: {
-      length: number;
-      total: number;
-      generate: (chars: number) => Promise<string[]>;
-      cfiFromLocation: (loc: number) => string;
-      percentageFromCfi: (cfi: string) => number;
-    };
+    locations: Locations;
     spine: { length: number };
   };
+}
+
+export interface Locations {
+  length: number;
+  total: number;
+  generate: (chars: number) => Promise<string[]>;
+  cfiFromLocation: (loc: number) => string;
+  percentageFromCfi: (cfi: string) => number;
 }
 
 export interface EpubViewerProps {

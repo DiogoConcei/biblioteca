@@ -2,15 +2,14 @@ import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
   graphChapter,
   graphSerie,
+  ReadingState,
   ViewMode,
 } from '@shared/types/serie-model.interfaces';
-import {
-  ReadingStatus,
-  AutoBackupStatus,
-} from '@/shared/types/series.interfaces';
+import { ReadingStatus, AutoBackupStatus } from '@/shared/types/series.interfaces';
 import { PrivacyStatus } from '@/shared/types/series.interfaces';
 
 export interface Book extends graphSerie<BookChapter> {
+  id: number;
   name: string;
   sanitizedName: string;
   genre?: string;
@@ -30,8 +29,10 @@ export interface Book extends graphSerie<BookChapter> {
   chaptersRead: number;
   literatureForm: LiteratureForm.BOOK;
   readingData: {
-    lastChapterId: number;
+    lastChapterId: number; // último lido por completo (como hoje)
     lastReadAt: string;
+    lastOpenedChapterId: number; // novo; 0 = nunca aberto
+    lastOpenedAt: string; // novo; '' = nunca aberto
   };
   metadata: {
     status: ReadingStatus;
@@ -47,12 +48,18 @@ export interface Book extends graphSerie<BookChapter> {
   };
   comments: string[];
   tags: string[];
+  description: string;
   deletedAt: string;
   createdAt: string;
 }
 
 export interface BookChapter extends graphChapter {
   id: number;
+  order: number;
+  chapterNumber: {
+    label: string;
+    value: number;
+  };
   serieName: string;
   name: string;
   sanitizedName: string;
@@ -61,9 +68,6 @@ export interface BookChapter extends graphChapter {
   createdAt: string;
   isRead: boolean;
   isDownloaded: 'not_downloaded' | 'downloading' | 'downloaded';
-  page: {
-    lastPageRead: number;
-    favoritePage: number;
-    lastCfi?: string;
-  };
+  reading: ReadingState | null;
+  page: { favoritePage: number }; // lastPageRead e lastCfi saem
 }

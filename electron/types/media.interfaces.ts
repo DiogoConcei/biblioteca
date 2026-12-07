@@ -1,4 +1,4 @@
-export type MediaType = 'comic' | 'book' | 'pdf';
+export type MediaType = 'graph' | 'book' | 'pdf';
 
 export interface ChapterResource {
   id: string;

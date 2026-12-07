@@ -26,8 +26,10 @@ export interface graphSerie<C extends graphChapter = graphChapter> {
   chaptersRead: number;
   literatureForm: LiteratureForm;
   readingData: {
-    lastChapterId: number;
+    lastChapterId: number; // último lido por completo (como hoje)
     lastReadAt: string;
+    lastOpenedChapterId: number; // novo; 0 = nunca aberto
+    lastOpenedAt: string; // novo; '' = nunca aberto
   };
   metadata: {
     status: ReadingStatus;
@@ -66,8 +68,18 @@ export interface graphChapter {
   createdAt: string;
   isRead: boolean;
   isDownloaded: 'not_downloaded' | 'downloading' | 'downloaded';
+  reading: ReadingState | null;
   page: { favoritePage: number };
 }
+
+export type Locator = {
+  percent: number; // 0 a 1, sempre presente
+} & (
+  | { kind: 'page'; page: number } // mangá, quadrinho e PDF
+  | { kind: 'cfi'; cfi: string } // EPUB
+);
+
+export type ReadingState = { anchor: Locator; stack: Locator[] };
 
 export type LiteraturesAttributes =
   | string

@@ -2,9 +2,7 @@ import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { Comic } from '../../../electron/types/comic.interfaces';
 import { Manga } from '../../../electron/types/manga.interfaces';
 import { ViewMode } from '@shared/types/serie-model.interfaces';
-import {
-  LiteratureChapter,
-} from '../../../electron/types/electron-auxiliar.interfaces';
+import { LiteratureChapter } from '../../../electron/types/electron-auxiliar.interfaces';
 
 export enum ReadingStatus {
   IN_PROGRESS = 'Em andamento',
@@ -74,8 +72,10 @@ export interface SerieEditForm {
   literatureForm: LiteratureForm;
   description: string;
   readingData: {
-    lastChapterId: number;
+    lastChapterId: number; // último lido por completo (como hoje)
     lastReadAt: string;
+    lastOpenedChapterId: number; // novo; 0 = nunca aberto
+    lastOpenedAt: string; // novo; '' = nunca aberto
   };
   backgroundImage: string;
   metadata: {

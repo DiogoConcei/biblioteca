@@ -5,11 +5,7 @@ import { Book, BookChapter } from './book.interfaces';
 import { MediaContent } from './media.interfaces';
 import { Comic, ComicEdition } from './comic.interfaces';
 import { TieIn } from './tieIn.interfaces';
-import {
-  ReadingStatus,
-  AutoBackupStatus,
-  PrivacyStatus,
-} from '../../src/shared/types/series.interfaces';
+import { ReadingStatus } from '../../src/shared/types/series.interfaces';
 
 export const CHAPTER_BUSY = 'CHAPTER_BUSY';
 
@@ -42,9 +38,10 @@ export type LiteratureForms = 'Manga' | 'Quadrinho' | 'Book';
 export interface ChapterView {
   id: number;
   serieName: string;
+  serieId: number;
   chapterName: string;
   isLoading: boolean;
-  type: 'comic' | 'book' | 'pdf';
+  type: 'graph' | 'book' | 'pdf';
   originalPath?: string;
   isDownloaded: DownloadStatus;
   pages: string[];
