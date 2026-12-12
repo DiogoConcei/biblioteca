@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { List } from 'lucide-react';
 
 import useSettingsStore from '../../../shared/store/useSettingsStore';
@@ -15,6 +15,7 @@ import styles from './BookViewer.module.scss';
 import { Locator } from '@shared/types/serie-model.interfaces';
 import { useAutoSave } from '../hooks/useSave';
 import { toPdfLocator } from '../utils/viewer-utils';
+import { useLocation } from 'react-router-dom';
 
 export default function PdfReader({ chapter }: { chapter: ChapterView }) {
   const { settings } = useSettingsStore();
@@ -23,6 +24,12 @@ export default function PdfReader({ chapter }: { chapter: ChapterView }) {
 
   const [isIndexOpen, setIsIndexOpen] = useState(false);
   const indexRef = useClickOutside<HTMLDivElement>(() => setIsIndexOpen(false));
+
+  const { state } = useLocation();
+  const startChapter = useMemo(
+    () => (state?.fromStart ? { ...chapter, currentPage: 0 } : chapter),
+    [chapter, state?.fromStart],
+  );
 
   const {
     pdfRef,
@@ -35,7 +42,7 @@ export default function PdfReader({ chapter }: { chapter: ChapterView }) {
     currentPage,
     totalPages,
     toc,
-  } = usePdfNavigation({ chapter });
+  } = usePdfNavigation({ chapter: startChapter });
 
   useKeyboardNavigation({
     onNext: handleNextPage,

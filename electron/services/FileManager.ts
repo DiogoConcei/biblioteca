@@ -5,8 +5,13 @@ import pLimit from 'p-limit';
 import { randomUUID, createHash } from 'crypto';
 
 import LibrarySystem from './abstract/LibrarySystem';
-import { Literatures, PathKind } from '../types/electron-auxiliar.interfaces';
-import { ComicCategory } from '../types/comic.interfaces';
+import {
+  LiteratureChapter,
+  Literatures,
+  PathKind,
+} from '../types/electron-auxiliar.interfaces';
+
+import { ComicCategory } from '@shared/types/comic.interfaces';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { SerieEditForm } from '../../src/shared/types/series.interfaces';
 
@@ -111,7 +116,7 @@ export default class FileManager extends LibrarySystem {
         await fse.move(oldPath, serieData.archivesPath);
       }
 
-      serieData.chapters = serieData.chapters.map((c) => {
+      serieData.chapters = serieData.chapters.map((c: LiteratureChapter) => {
         const fileName = path.basename(c.archivesPath);
         const newArchivesPath = path.join(this.userLibrary, c.serieName, fileName);
 
@@ -414,7 +419,7 @@ export default class FileManager extends LibrarySystem {
     if (!oldData.chapters) return;
 
     await Promise.all(
-      oldData.chapters.map(async (chapter, idx) => {
+      oldData.chapters.map(async (chapter: LiteratureChapter, idx: number) => {
         if (!updated.chapters || !chapter.chapterPath) return;
 
         const oldChapterPath = chapter.chapterPath;

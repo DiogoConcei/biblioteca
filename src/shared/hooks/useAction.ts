@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Chapter } from '@/features/libraryBrowser/types/chapter.interfaces';
-import { TieIn, ComicTieIn } from '../../../electron/types/tieIn.interfaces';
+import { TieIn, ComicTieIn } from '@shared/types/tieIn.interfaces';
 import { useUIStore } from '../store/useUIStore';
 import useSerieStore, { StoreSerie } from '../store/useSerieStore';
 import {
@@ -120,6 +120,7 @@ export default function useAction() {
   const openChapter = async (
     e: React.MouseEvent,
     selectedChapter: LiteratureChapter,
+    selectedPage?: number,
   ): Promise<void> => {
     e.stopPropagation();
     const { name: serieName, id: serieId } = serie;
@@ -140,10 +141,13 @@ export default function useAction() {
       updateSerie('metadata.status', 'Em andamento');
     }
 
+    const targetPage = selectedPage ?? page ?? 0;
+
     navigate(
       `/${encodeURIComponent(serieName)}/${serieId}/${encodeURIComponent(
         chapterName,
-      )}/${chapterId}/${page}/${isRead}`,
+      )}/${chapterId}/${targetPage}/${isRead}`,
+      { state: { fromStart: selectedPage === 0 } },
     );
   };
 

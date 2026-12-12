@@ -114,3 +114,8 @@ export function buildCompiledBooks(
       isCurrent: c.id === currentId,
     }));
 }
+
+export const getFileExtension = (fileName: string) => {
+  const ext = fileName.split('.').pop();
+  return ext && ext !== fileName ? ext.toUpperCase() : 'EPUB';
+};

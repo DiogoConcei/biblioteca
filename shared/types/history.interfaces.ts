@@ -1,5 +1,5 @@
 import { LiteratureForm } from '@shared/types/literature.interfaces';
-import { Literatures } from './electron-auxiliar.interfaces';
+import { Literatures } from '../../electron/types/electron-auxiliar.interfaces';
 import { Collection } from '@/shared/types/collections.interfaces';
 import { TieIn } from './tieIn.interfaces';
 

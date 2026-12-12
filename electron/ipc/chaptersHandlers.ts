@@ -5,9 +5,10 @@ import storageManager from '../services/StorageManager';
 import UserManager from '../services/UserManager.ts';
 import ManagerFactory from '../services/adapters/ManagerFactory.ts';
 import MediaFactory from '../services/adapters/MediaFactory.ts';
-import { MarkReadResult } from '../types/history.interfaces.ts';
+
+import { MarkReadResult } from '@shared/types/history.interfaces.ts';
 import { graphChapter, ReadingState } from '@shared/types/serie-model.interfaces';
-import { Literatures } from '../types/electron-auxiliar.interfaces.ts';
+import { LiteratureChapter, Literatures } from '../types/electron-auxiliar.interfaces.ts';
 import { APIResponse } from '../types/electron-auxiliar.interfaces.ts';
 import CollectionManager from '../services/content/CollectionManager.ts';
 import HistoryManager from '../services/persistence/HistoryManager.ts';
@@ -15,9 +16,10 @@ import {
   Collection,
   SerieInCollection,
 } from '../../src/shared/types/collections.interfaces.ts';
-import { SerieHistoryEntry } from '../types/history.interfaces.ts';
+import { SerieHistoryEntry } from '@shared/types/history.interfaces.ts';
 import ImageManager from '../services/processing/ImageManager.ts';
-import { TieIn } from '../types/tieIn.interfaces.ts';
+
+import { TieIn } from '@shared/types/tieIn.interfaces.ts';
 import { MediaContent } from '../types/media.interfaces.ts';
 
 export default function chaptersHandlers(ipcMain: IpcMain) {
@@ -47,7 +49,7 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
     };
 
     const resolvedHistory: SerieHistoryEntry[] = await Promise.all(
-      history.summaries.map(async (entry) => ({
+      history.summaries.map(async (entry: SerieHistoryEntry) => ({
         ...entry,
         coverImage: await imageManager.getMediaUrl(entry.coverImage),
       })),
@@ -146,13 +148,13 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
       reader: ReadingState,
     ): Promise<APIResponse<void>> => {
       try {
-        const serieData = await storageManager.searchSerieById(serieId);
+        const serieData: Literatures = await storageManager.searchSerieById(serieId);
 
         if (!serieData || !serieData.chapters)
           return { success: false, error: 'Falha em recuperar os dados da série :(' };
 
         let flag = false;
-        const updatedChapters = serieData.chapters.map((c) => {
+        const updatedChapters = serieData.chapters.map((c: LiteratureChapter) => {
           if (c.id !== chapter_id) return c;
 
           flag = true;
@@ -204,7 +206,9 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
         const targetId =
           serie.readingData.lastOpenedChapterId || serie.readingData.lastChapterId;
 
-        let target = serie.chapters.find((c) => c.id === targetId) ?? serie.chapters[0];
+        let target =
+          serie.chapters.find((c: LiteratureChapter) => c.id === targetId) ??
+          serie.chapters[0];
 
         if (target.isDownloaded !== 'downloaded') {
           await ManagerFactory.get(serie.literatureForm).createChapterById(
@@ -216,7 +220,8 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
           if (!fresh) throw new Error('Falha ao recarregar a série após o download.');
 
           serie = fresh;
-          target = serie.chapters.find((c) => c.id === target.id) ?? target;
+          target =
+            serie.chapters.find((c: LiteratureChapter) => c.id === target.id) ?? target;
         }
 
         const url = userManager.mountChapterUrl(serie, target);
@@ -325,7 +330,9 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
           throw new Error('Série ou capítulos não encontrados.');
         }
 
-        const chaptersMap = new Map(serie.chapters.map((c) => [c.id, c]));
+        const chaptersMap = new Map(
+          serie.chapters.map((c: LiteratureChapter) => [c.id, c]),
+        );
 
         const reorderedChapters = newOrderIds
           .map((id) => chaptersMap.get(id))

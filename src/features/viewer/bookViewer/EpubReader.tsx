@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { List } from 'lucide-react';
 
 import useSettingsStore from '../../../shared/store/useSettingsStore';
@@ -7,6 +7,8 @@ import ViewerMenu from '../components/ViewerMenu/ViewerMenu';
 import PageControl from '../components/PageControl/PageControl';
 import EpubViewer from '../components/EpubViewer/EpubViewer';
 import useEpubNavigation from '../hooks/useEpubNavigation';
+
+import { useLocation } from 'react-router-dom';
 import { epubUrl } from '../utils/viewer-utils';
 import { ChapterView } from '../../../../electron/types/electron-auxiliar.interfaces';
 import ReaderIndex from './ReaderIndex';
@@ -24,6 +26,18 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
   const [isIndexOpen, setIsIndexOpen] = useState(false);
   const indexRef = useClickOutside<HTMLDivElement>(() => setIsIndexOpen(false));
 
+  const { state } = useLocation();
+
+  const startChapter = useMemo(
+    () => (state?.fromStart ? { ...chapter, lastCfi: undefined } : chapter),
+    [chapter, state?.fromStart],
+  );
+
+  console.log('epub start', {
+    fromStart: state?.fromStart,
+    lastCfi: startChapter.lastCfi,
+  });
+
   const {
     handleNextPage,
     handlePrevPage,
@@ -36,7 +50,7 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
     toc,
     readingPercent,
     totalPages,
-  } = useEpubNavigation({ chapter });
+  } = useEpubNavigation({ chapter: startChapter });
 
   const url = epubUrl(chapter);
 
@@ -74,7 +88,7 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
               <EpubViewer
                 ref={epubRef}
                 url={url}
-                lastCfi={chapter.lastCfi}
+                lastCfi={startChapter.lastCfi}
                 settings={epubSettings}
                 readingMode={settings.viewer.readingMode}
                 onTocLoaded={handleTocLoaded}

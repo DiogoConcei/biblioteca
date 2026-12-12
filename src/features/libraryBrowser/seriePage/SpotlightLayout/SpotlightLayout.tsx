@@ -1,17 +1,18 @@
-import { Book, BookChapter } from '../../../../../electron/types/book.interfaces';
-import { CompiledBookItem } from '../../types/spotligth-interfaces';
+import { Book, BookChapter } from '@shared/types/book.interfaces';
+import { AnnotationItem } from '../../types/spotligth-interfaces';
 
 import Rating from '@/shared/components/Rating/Rating';
-import DownloadButton from '@/shared/components/DonwloadButton/DownloadButton';
-import CollectionButton from '@/shared/components/CollectionButton/CollectionButton';
+import QuicklyCollections from '../../components/QuicklyCollections/QuicklyCollections';
+import Favorite from '@/shared/components/FavoriteButton/Favorite';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import {
   buildCompiledBooks,
   getContinueChapter,
   getContinueLabel,
+  getFileExtension,
   getReadingProgress,
   getVisitedMarkers,
 } from '../../utils/chapter-utils';
@@ -33,11 +34,16 @@ export default function SpotlightLayout() {
   const serie = useSerieStore((state) => state.serie) as Book;
   const chapters = useSerieStore((state) => state.chapters) as BookChapter[];
 
-  const { previewSrc, loadExistingImage, encodeImage } = useImage();
-  const { OpenLastChapter } = useAction();
+  const { previewSrc, loadExistingImage } = useImage();
+  const { openChapter } = useAction();
 
-  const target = getContinueChapter(serie.readingData, chapters);
+  const [selectedId, setSelectedId] = useState<number>();
+  const target =
+    chapters.find((c) => c.id === selectedId) ??
+    getContinueChapter(serie.readingData, chapters);
   const label = getContinueLabel(target);
+  const coverSrc = target?.coverImage || previewSrc;
+
   const { percent: progressPercent, stats } = getReadingProgress(target);
   const visitedMarkers = getVisitedMarkers(target);
 
@@ -46,13 +52,33 @@ export default function SpotlightLayout() {
     () => buildCompiledBooks(chapters, target?.id),
     [chapters, target?.id],
   );
-  const currentIndex = compiledBooks.findIndex((b) => b.isCurrent);
 
-  const handleScrollCarousel = (direction: 'left' | 'right') => {
-    if (!carouselRef.current) return;
-    const offset = direction === 'left' ? -420 : 420;
-    carouselRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+  const currentIndex = compiledBooks.findIndex((b) => b.isCurrent);
+  const otherBooks = compiledBooks.filter((b) => !b.isCurrent);
+
+  const goToChapter = (step: -1 | 1) => {
+    const next = compiledBooks[currentIndex + step];
+    if (next) setSelectedId(next.id);
   };
+
+  useEffect(() => {
+    const el = carouselRef.current;
+    const first = el?.children[0] as HTMLElement | undefined;
+    const card = el?.children[Math.max(0, currentIndex - 1)] as HTMLElement | undefined;
+    if (!el || !first || !card) return;
+
+    el.scrollTo({ left: card.offsetLeft - first.offsetLeft, behavior: 'smooth' });
+  }, [currentIndex]);
+
+  const annotations: AnnotationItem[] =
+    serie.comments?.length > 0
+      ? serie.comments.map((comment, index) => ({
+          id: index,
+          page: 1,
+          type: 'note',
+          content: comment,
+        }))
+      : [];
 
   useEffect(() => {
     loadExistingImage(serie?.coverImage ?? '');
@@ -73,7 +99,7 @@ export default function SpotlightLayout() {
         <section className={styles.bookHeader}>
           <figure className={styles.coverContainer}>
             <img
-              src={previewSrc}
+              src={coverSrc}
               alt={`Capa do livro ${serie.name}`}
               className={styles.coverImage}
             />
@@ -83,7 +109,7 @@ export default function SpotlightLayout() {
             <div className={styles.titleSection}>
               {chapters.length > 1 && (
                 <span className={styles.eyebrow}>
-                  <LibraryBig /> · LIVRO {currentIndex + 1} DE {chapters.length}
+                  <LibraryBig size={14} /> · LIVRO {currentIndex + 1} DE {chapters.length}
                 </span>
               )}
               <h1>{serie.name}</h1>
@@ -153,17 +179,27 @@ export default function SpotlightLayout() {
               <button
                 type="button"
                 className={styles.readButton}
-                onClick={(e) => OpenLastChapter(e, serie.id)}
+                onClick={(e) => target && openChapter(e, target)}
               >
                 {label}
               </button>
 
+              {progressPercent > 0 && (
+                <button
+                  type="button"
+                  className={styles.startOverButton}
+                  onClick={(e) => target && openChapter(e, target, 0)}
+                >
+                  Ler do início
+                </button>
+              )}
+
               <div className={styles.secondaryActions}>
                 <div className={styles.iconActionWrapper} title="Adicionar à coleção">
-                  <CollectionButton serie={serie} />
+                  <QuicklyCollections serie={serie} />
                 </div>
-                <div className={styles.iconActionWrapper} title="Baixar arquivo">
-                  <DownloadButton />
+                <div className={styles.iconActionWrapper} title="Favoritar série">
+                  <Favorite isFavorite={serie.metadata.isFavorite} />
                 </div>
                 <div className={styles.ratingWrapper}>
                   <Rating serie={serie} />
@@ -180,14 +216,18 @@ export default function SpotlightLayout() {
               <div className={styles.carouselControls}>
                 <button
                   type="button"
-                  onClick={() => handleScrollCarousel('left')}
+                  onClick={() => {
+                    goToChapter(-1);
+                  }}
                   aria-label="Anterior"
                 >
                   <ChevronLeft size={16} />
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleScrollCarousel('right')}
+                  onClick={() => {
+                    goToChapter(+1);
+                  }}
                   aria-label="Próximo"
                 >
                   <ChevronRight size={16} />
@@ -196,9 +236,10 @@ export default function SpotlightLayout() {
             </div>
 
             <div className={styles.compilationGrid} ref={carouselRef}>
-              {compiledBooks.map((item) => (
+              {otherBooks.map((item) => (
                 <article
                   key={item.id}
+                  onClick={() => setSelectedId(item.id)}
                   className={`${styles.compiledCard} ${
                     item.isCurrent ? styles.compiledCardActive : ''
                   }`}
@@ -213,7 +254,7 @@ export default function SpotlightLayout() {
                     )}
                   </div>
 
-                  {/* <div className={styles.compiledInfo}>
+                  <div className={styles.compiledInfo}>
                     <h4>{item.name}</h4>
 
                     {typeof item.progress === 'number' && item.progress > 0 && (
@@ -227,12 +268,78 @@ export default function SpotlightLayout() {
                         ? `${item.status} · ${item.progress}%`
                         : item.status}
                     </span>
-                  </div> */}
+                  </div>
                 </article>
               ))}
             </div>
           </section>
         )}
+
+        <section className={styles.bottomGrid}>
+          <div className={styles.panelCard}>
+            <div className={styles.panelHeader}>
+              <h3>Arquivos do livro</h3>
+            </div>
+
+            <div className={styles.filesList}>
+              {chapters.map((chapter) => (
+                <div key={chapter.id} className={styles.fileItem}>
+                  <div className={styles.fileLeft}>
+                    <span className={styles.formatBadge}>
+                      {getFileExtension(chapter.name)}
+                    </span>
+                    <div className={styles.fileInfo}>
+                      <h4>{chapter.name}</h4>
+                      <span className={styles.fileDate}>
+                        Adicionado em{' '}
+                        {new Date(chapter.createdAt).toLocaleDateString('pt-BR')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={styles.openFileBtn}
+                    onClick={(e) => openChapter(e, chapter)}
+                  >
+                    Abrir
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.panelCard}>
+            <div className={styles.panelHeader}>
+              <h3>Anotações</h3>
+              <span className={styles.annotationsSummary}>
+                {annotations.length > 0
+                  ? `${annotations.length} ${annotations.length === 1 ? 'anotação' : 'anotações'}`
+                  : 'Nenhum destaque ou nota'}
+              </span>
+            </div>
+
+            <div className={styles.annotationsList}>
+              {annotations.length > 0 ? (
+                annotations.map((note) => (
+                  <div key={note.id} className={styles.annotationItem}>
+                    <span
+                      className={`${styles.annotationDot} ${
+                        note.type === 'highlight' ? styles.dotGreen : styles.dotAmber
+                      }`}
+                    />
+                    <span className={styles.annotationPage}>p.{note.page}</span>
+                    <p className={styles.annotationText}>{note.content}</p>
+                  </div>
+                ))
+              ) : (
+                <div className={styles.emptyAnnotations}>
+                  Suas notas, destaques e marcadores de página aparecerão aqui.
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );
