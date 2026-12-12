@@ -88,11 +88,13 @@ export default function useAction() {
         lastReadAt: new Date().toISOString(),
         chaptersRead: chapters.filter((c) => c.isRead).length,
         totalChapters: serie.totalChapters,
+        lastOpenedAt: serie.readingData.lastOpenedAt,
+        lastOpenedChapterId: serie.readingData.lastOpenedChapterId,
       });
     }
 
     try {
-      const response = await window.electronAPI.userAction.markRead(
+      const response = await window.electronAPI.chapters.markRead(
         serie.dataPath,
         selectedChapter.id,
         !originalRead,
@@ -219,7 +221,7 @@ export default function useAction() {
       );
 
     try {
-      const response = await window.electronAPI.userAction.markReadBatch(
+      const response = await window.electronAPI.chapters.markReadBatch(
         serie.dataPath,
         [...ids],
         true,
@@ -262,7 +264,7 @@ export default function useAction() {
       );
 
     try {
-      const response = await window.electronAPI.userAction.markReadBatch(
+      const response = await window.electronAPI.chapters.markReadBatch(
         serie.dataPath,
         [...ids],
         false,

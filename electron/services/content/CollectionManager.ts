@@ -1,11 +1,7 @@
 import fse from 'fs-extra';
 import path from 'path';
 import AtomicJsonStore from '../AtomicJsonStore';
-import {
-  HistoryFile,
-  ReadEvent,
-  SerieHistoryEntry,
-} from '../../types/history.interfaces';
+import { SerieHistoryEntry } from '../../types/history.interfaces';
 
 import {
   Collection,
@@ -17,7 +13,7 @@ import storageManager from '../StorageManager';
 import FileManager from '../FileManager';
 import { graphSerie } from '@shared/types/serie-model.interfaces';
 import { Literatures } from '../../types/electron-auxiliar.interfaces';
-import { TieIn } from '../../types/comic.interfaces';
+import { TieIn } from '../../types/tieIn.interfaces';
 
 export default class CollectionManager extends LibrarySystem {
   private readonly storageManager = storageManager;

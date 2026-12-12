@@ -107,7 +107,7 @@ export default class MangaManager extends GraphSerie<Manga, MangaChapter> {
       literatureForm: serie.literatureForm,
       chaptersRead: 0,
       readingData: {
-        lastChapterId: 1,
+        lastChapterId: 0,
         lastOpenedAt: '',
         lastOpenedChapterId: 0,
         lastReadAt: '',

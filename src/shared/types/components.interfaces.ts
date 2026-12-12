@@ -200,13 +200,14 @@ export default interface CustomTimePickerProps {
   label?: string;
 }
 
+export type NavTarget = Locator | { kind: 'href'; href: string };
+
 export interface EpubViewerRef {
   next: () => void;
   prev: () => void;
-  goTo: (l: Locator) => void;
+  goTo: (t: NavTarget) => void;
   onRelocated(cb: (l: Locator) => void): void;
 }
-
 export interface PdfViewerRef {
   goToDestination: (dest: unknown) => Promise<void>;
 }

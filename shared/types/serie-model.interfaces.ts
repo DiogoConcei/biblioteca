@@ -75,7 +75,7 @@ export interface graphChapter {
 export type Locator = {
   percent: number; // 0 a 1, sempre presente
 } & (
-  | { kind: 'page'; page: number } // mangá, quadrinho e PDF
+  | { kind: 'page'; page: number; totalPages: number } // mangá, quadrinho e PDF
   | { kind: 'cfi'; cfi: string } // EPUB
 );
 

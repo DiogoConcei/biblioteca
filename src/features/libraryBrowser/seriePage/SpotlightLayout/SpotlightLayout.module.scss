@@ -5,78 +5,140 @@
   position: relative;
   min-height: 100vh;
   width: 100%;
+  background-color: $bg-deep;
   color: $snow;
   overflow-x: hidden;
 
-  // Background dinâmico e imersivo
   .heroBackground {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
-    height: 60vh;
+    height: 55vh;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    filter: blur(40px) brightness(0.4);
-    transform: scale(1.1); // Evita bordas brancas do blur
+    filter: blur(55px) brightness(0.32) saturate(1.2);
+    transform: scale(1.12);
     z-index: 0;
+    pointer-events: none;
   }
 
   .overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: linear-gradient(
       to bottom,
-      rgba($gunmetal, 0.2) 0%,
-      $gunmetal 50vh,
-      // Faz um fade suave para o fundo sólido
-      $gunmetal 100%
+      rgba($bg-deep, 0.35) 0%,
+      rgba($bg-deep, 0.92) 42vh,
+      $bg-deep 100%
     );
     z-index: 1;
+    pointer-events: none;
   }
 
   .contentWrapper {
     position: relative;
     z-index: 2;
-    max-width: 1200px;
+    width: 100%;
+    max-width: 1520px;
     margin: 0 auto;
-    padding: 60px 40px;
+    padding: $spacing-8 $spacing-12 $spacing-16;
     display: flex;
     flex-direction: column;
-    gap: 60px;
+    gap: $spacing-10;
+
+    @media (max-width: 768px) {
+      padding: $spacing-5;
+      gap: $spacing-8;
+    }
   }
 }
 
+// ===================================
+// Top Bar (Home + Breadcrumb)
+// ===================================
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-4;
+
+  .homeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: $radius-md;
+    background: rgba($snow, 0.05);
+    border: 1px solid $card-border;
+    color: rgba($snow, 0.75);
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: rgba($snow, 0.1);
+      color: $snow;
+    }
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    font-size: $font-xs;
+    color: rgba($snow, 0.45);
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: rgba($snow, 0.85);
+      }
+    }
+
+    .breadcrumbCurrent {
+      color: rgba($snow, 0.7);
+    }
+  }
+}
+
+// ===================================
+// Hero / Cabeçalho do Livro
+// ===================================
 .bookHeader {
   display: flex;
-  gap: 60px;
+  gap: $spacing-12;
   align-items: flex-start;
 
   @media (max-width: 860px) {
     flex-direction: column;
     align-items: center;
-    gap: 40px;
+    gap: $spacing-8;
   }
 
   .coverContainer {
     flex-shrink: 0;
-    width: 320px;
-    border-radius: 12px;
+    width: 285px;
+    aspect-ratio: 2 / 3;
+    margin: 0;
+    border-radius: $radius-lg;
     overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    background: linear-gradient(160deg, #1d3566 0%, #0f1c38 100%);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba($snow, 0.08);
     transition: transform 0.3s ease;
 
     &:hover {
-      transform: translateY(-10px);
+      transform: translateY(-4px);
     }
 
     .coverImage {
       width: 100%;
-      height: auto;
+      height: 100%;
       display: block;
       object-fit: cover;
     }
@@ -84,264 +146,595 @@
 
   .bookMetadata {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: $spacing-6;
 
     @media (max-width: 860px) {
+      width: 100%;
       text-align: center;
     }
 
     .titleSection {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-1;
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba($snow, 0.5);
+        margin-bottom: $spacing-1;
+      }
+
       h1 {
-        font-size: 3rem;
+        font-size: 3.15rem;
         font-weight: 800;
-        margin: 0 0 10px 0;
-        line-height: 1.1;
-        letter-spacing: -0.5px;
+        margin: 0;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: $snow;
+
+        @media (max-width: 640px) {
+          font-size: $font-3xl;
+        }
       }
 
       .author {
-        font-size: 1.2rem;
-        font-weight: 500;
-        color: rgba($snow, 0.7);
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-
-        @media (max-width: 860px) {
-          justify-content: center;
-        }
+        font-size: $font-base;
+        font-weight: 400;
+        color: rgba($snow, 0.65);
+        margin: $spacing-1 0 0;
       }
     }
 
     .infoGrid {
       display: flex;
-      gap: 40px;
-      padding: 20px 0;
-      border-top: 1px solid rgba($snow, 0.1);
-      border-bottom: 1px solid rgba($snow, 0.1);
+      gap: $spacing-12;
+      padding-bottom: $spacing-5;
+      border-bottom: 1px solid $card-border;
 
       @media (max-width: 860px) {
         justify-content: center;
         flex-wrap: wrap;
-        gap: 20px;
+        gap: $spacing-6;
       }
 
       .infoItem {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
 
         span {
-          font-size: 0.85rem;
+          font-size: 0.68rem;
           text-transform: uppercase;
-          letter-spacing: 1px;
-          color: rgba($snow, 0.5);
+          letter-spacing: 0.08em;
+          color: rgba($snow, 0.45);
           font-weight: 600;
         }
 
         p {
-          font-size: 1.1rem;
-          font-weight: 500;
+          font-size: $font-sm;
+          font-weight: 600;
+          color: $snow;
           margin: 0;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-      }
-    }
-
-    .tagsContainer {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-
-      @media (max-width: 860px) {
-        justify-content: center;
-      }
-
-      .tag {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba($amethyst, 0.15);
-        color: color.adjust($amethyst, $lightness: 10%);
-        padding: 6px 14px;
-        border-radius: 20px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        border: 1px solid rgba($amethyst, 0.3);
-      }
-    }
-
-    .actionsContainer {
-      display: flex;
-      align-items: center;
-      gap: 30px;
-      margin-top: 30px;
-      width: 100%;
-
-      @media (max-width: 1024px) {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 25px;
-      }
-
-      @media (max-width: 860px) {
-        align-items: center;
-      }
-
-      .readButton {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        background: $amethyst;
-        color: $snow;
-        border: none;
-        padding: 18px 45px;
-        border-radius: 14px;
-        font-size: 1.2rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 10px 25px rgba($amethyst, 0.3);
-        white-space: nowrap;
-
-        @media (max-width: 860px) {
-          width: 100%;
-        }
-
-        &:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 15px 30px rgba($amethyst, 0.4);
-          background: color.adjust($amethyst, $lightness: 5%);
-        }
-      }
-
-      .secondaryActions {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-
-        // Estilização sutil para os botões de ação (Favoritos, Coleção, Download)
-        // Usamos seletores mais específicos para não quebrar o layout interno dos componentes
-        & > * {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          height: 54px;
-          padding: 0 15px; // Padding lateral em vez de largura fixa
-          background: transparent;
-          border-radius: 14px;
-          color: rgba($snow, 0.8);
-          cursor: pointer;
-          transition: all 0.2s ease;
-
-          &:hover {
-            border-color: rgba($snow, 0.4);
-            color: $snow;
-            transform: translateY(-2px);
-          }
-
-          // Garante que ícones fiquem com tamanho consistente
-          svg {
-            width: 22px;
-            height: 22px;
-          }
-        }
-
-        // Ajuste especial para o componente de Rating (estrelas)
-        // Ele não deve ser esmagado nem ter a borda cortada
-        & > div:last-child {
-          border: none;
-          background: transparent;
-          padding: 0;
-          &:hover {
-            transform: none;
-            background: transparent;
-          }
         }
       }
     }
   }
 }
 
-.filesSection {
-  background: rgba($snow, 0.03);
-  border: 1px solid rgba($snow, 0.05);
-  border-radius: 16px;
-  padding: 40px;
+// ===================================
+// Card "SUA LEITURA" (Barra de Progresso)
+// ===================================
+.readingCard {
+  background: $card-surface;
+  border: 1px solid $card-border;
+  border-radius: $radius-lg;
+  padding: $spacing-5 $spacing-6;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
 
-  .sectionHeader {
+  .readingHeader {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 30px;
+    justify-content: space-between;
+    gap: $spacing-3;
 
-    h3 {
-      font-size: 1.5rem;
-      margin: 0;
+    .readingLabel {
+      font-size: 0.68rem;
       font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba($snow, 0.5);
     }
 
-    color: $amethyst;
+    .readingStats {
+      font-size: $font-xs;
+      font-weight: 600;
+      color: rgba($snow, 0.9);
+    }
   }
 
-  .filesList {
+  .progressTrack {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    border-radius: $radius-full;
+    background: rgba($snow, 0.1);
+    margin: 4px 0;
+
+    .progressFill {
+      height: 100%;
+      border-radius: $radius-full;
+      background: linear-gradient(90deg, $amethyst 0%, $weak-amethyst 100%);
+      transition: width 0.35s ease;
+    }
+
+    .visitedMarker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #1b1e26;
+      border: 2px solid rgba($snow, 0.75);
+      z-index: 2;
+    }
+
+    .currentThumb {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: $snow;
+      box-shadow:
+        0 0 0 3px rgba($weak-amethyst, 0.35),
+        0 2px 6px rgba(0, 0, 0, 0.5);
+      z-index: 3;
+    }
+  }
+
+  .progressLegend {
     display: flex;
-    flex-direction: column;
-    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $spacing-5;
+    font-size: 0.72rem;
+    color: rgba($snow, 0.55);
 
-    .fileItem {
-      display: flex;
-      justify-content: space-between;
+    .legendItem {
+      display: inline-flex;
       align-items: center;
-      background: rgba($gunmetal, 0.5);
-      padding: 20px 25px;
-      border-radius: 12px;
-      border: 1px solid rgba($snow, 0.05);
-      transition: all 0.2s ease;
+      gap: 6px;
 
-      &:hover {
-        background: rgba($snow, 0.05);
-        border-color: rgba($amethyst, 0.3);
+      i {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
       }
 
-      .fileInfo {
+      .dotSolid {
+        background: rgba($snow, 0.85);
+      }
+
+      .dotHollow {
+        border: 1.5px solid rgba($snow, 0.6);
+        background: transparent;
+      }
+    }
+  }
+}
+
+// ===================================
+// Botões de Ação
+// ===================================
+.actionsContainer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $spacing-5;
+  margin-top: $spacing-2;
+
+  @media (max-width: 860px) {
+    justify-content: center;
+  }
+
+  .readButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 $spacing-8;
+    border-radius: $radius-lg;
+    border: none;
+    background: linear-gradient(135deg, $amethyst 0%, $weak-amethyst 100%);
+    color: $snow;
+    font-size: $font-base;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba($amethyst, 0.28);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+
+    &:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 10px 24px rgba($amethyst, 0.38);
+    }
+  }
+
+  .startOverButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 $spacing-6;
+    border-radius: $radius-lg;
+    background: $card-surface;
+    border: 1px solid $card-border;
+    color: rgba($snow, 0.85);
+    font-size: $font-sm;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+
+    &:hover {
+      background: $card-surface-hover;
+      border-color: rgba($snow, 0.16);
+      color: $snow;
+    }
+  }
+
+  .secondaryActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $spacing-3;
+  }
+}
+
+// ===================================
+// Seção: Neste compilado
+// ===================================
+.compilationSection {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+
+  .sectionTopRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h3 {
+      margin: 0;
+      font-size: $font-lg;
+      font-weight: 700;
+      color: $snow;
+    }
+
+    .carouselControls {
+      display: flex;
+      align-items: center;
+      gap: $spacing-2;
+
+      button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: $radius-md;
+        background: $card-surface;
+        border: 1px solid $card-border;
+        color: rgba($snow, 0.7);
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: $card-surface-hover;
+          color: $snow;
+        }
+      }
+    }
+  }
+
+  .compilationGrid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(195px, 1fr);
+    gap: $spacing-5;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .compiledCard {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-2;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+
+      &:hover {
+        transform: translateY(-3px);
+      }
+
+      .compiledCover {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba($snow, 0.04);
+        border: 1px solid $card-border;
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+
+        .coverFallback {
+          width: 100%;
+          height: 100%;
+          padding: $spacing-3;
+          display: flex;
+          align-items: flex-end;
+          background: linear-gradient(
+            160deg,
+            rgba($amethyst, 0.35),
+            rgba($gunmetal, 0.9)
+          );
+
+          span {
+            font-size: $font-xs;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: $snow;
+          }
+        }
+      }
+
+      &.compiledCardActive .compiledCover {
+        border-color: rgba($weak-amethyst, 0.6);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      }
+
+      .compiledInfo {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
 
         h4 {
           margin: 0;
-          font-size: 1.1rem;
-          font-weight: 500;
+          font-size: $font-sm;
+          font-weight: 600;
+          color: $snow;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
-        .fileDate {
-          font-size: 0.85rem;
-          color: rgba($snow, 0.5);
+        .miniProgressBar {
+          width: 100%;
+          height: 3px;
+          border-radius: $radius-full;
+          background: rgba($snow, 0.12);
+          overflow: hidden;
+
+          div {
+            height: 100%;
+            background: $weak-amethyst;
+          }
+        }
+
+        .compiledStatus {
+          font-size: 0.72rem;
+          color: rgba($snow, 0.48);
+        }
+      }
+    }
+  }
+}
+
+// ===================================
+// Grade Inferior: Arquivos + Anotações
+// ===================================
+.bottomGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-6;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+
+  .panelCard {
+    background: $card-surface;
+    border: 1px solid $card-border;
+    border-radius: $radius-xl;
+    padding: $spacing-6;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-4;
+
+    .panelHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $spacing-3;
+
+      h3 {
+        margin: 0;
+        font-size: $font-base;
+        font-weight: 700;
+        color: $snow;
+      }
+
+      .annotationsSummary {
+        font-size: 0.72rem;
+        color: rgba($snow, 0.45);
+      }
+    }
+  }
+
+  // Lista de Arquivos
+  .filesList {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+
+    .fileItem {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $spacing-3;
+      padding: $spacing-3 $spacing-4;
+      border-radius: 10px;
+      background: rgba($snow, 0.025);
+      border: 1px solid rgba($snow, 0.05);
+      transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+
+      &:hover {
+        background: $card-surface-hover;
+        border-color: rgba($snow, 0.1);
+      }
+
+      .fileLeft {
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+        min-width: 0;
+
+        .formatBadge {
+          flex-shrink: 0;
+          padding: 4px 8px;
+          border-radius: 6px;
+          background: rgba($snow, 0.07);
+          border: 1px solid rgba($snow, 0.08);
+          font-size: 0.65rem;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          color: rgba($snow, 0.8);
+        }
+
+        .fileInfo {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          min-width: 0;
+
+          h4 {
+            margin: 0;
+            font-size: $font-sm;
+            font-weight: 500;
+            color: $snow;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+
+          .fileDate {
+            font-size: 0.72rem;
+            color: rgba($snow, 0.45);
+          }
         }
       }
 
       .openFileBtn {
+        flex-shrink: 0;
+        padding: 6px 16px;
+        border-radius: $radius-md;
+        border: 1px solid rgba($weak-amethyst, 0.55);
         background: transparent;
-        color: $amethyst;
-        border: 2px solid $amethyst;
-        padding: 8px 24px;
-        border-radius: 8px;
+        color: $weak-amethyst;
+        font-size: $font-xs;
         font-weight: 600;
         text-decoration: none;
+        cursor: pointer;
         transition: all 0.2s ease;
 
         &:hover {
           background: $amethyst;
+          border-color: $amethyst;
           color: $snow;
         }
       }
+    }
+  }
+
+  // Lista de Anotações
+  .annotationsList {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+
+    .annotationItem {
+      display: flex;
+      align-items: center;
+      gap: $spacing-3;
+      padding: 11px $spacing-4;
+      border-radius: $radius-md;
+      background: rgba($snow, 0.025);
+      border: 1px solid rgba($snow, 0.04);
+
+      .annotationDot {
+        flex-shrink: 0;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+
+      .dotAmber {
+        background: #f59e0b;
+      }
+
+      .dotGreen {
+        background: $read-green;
+      }
+
+      .annotationPage {
+        flex-shrink: 0;
+        font-size: $font-xs;
+        font-weight: 600;
+        color: rgba($snow, 0.5);
+      }
+
+      .annotationText {
+        margin: 0;
+        font-size: $font-xs;
+        color: rgba($snow, 0.88);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .emptyAnnotations {
+      padding: $spacing-6 $spacing-4;
+      text-align: center;
+      font-size: $font-xs;
+      color: rgba($snow, 0.45);
+      border-radius: $radius-md;
+      background: rgba($snow, 0.015);
+      border: 1px dashed rgba($snow, 0.07);
     }
   }
 }

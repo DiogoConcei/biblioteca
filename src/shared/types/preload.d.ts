@@ -142,7 +142,9 @@ declare global {
         getChapter: (
           serieName: string,
           chapter_id: number,
-        ) => Promise<APIResponse<MediaContent>>;
+        ) => Promise<
+          APIResponse<{ content: MediaContent; reading: ReadingState | null }>
+        >;
         getBySerie: (serieId: number) => Promise<APIResponse<graphChapter[]>>;
         reorderChapters: (
           dataPath: string,

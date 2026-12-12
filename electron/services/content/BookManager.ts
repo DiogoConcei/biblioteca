@@ -59,7 +59,6 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
 
     const chapters = files.map((filePath, index) => {
       const position = index + 1;
-
       return {
         ...this.mountEmptyChapter(serie.name, filePath),
         id: position,
@@ -68,10 +67,11 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
       };
     });
 
+    await this.createChapterCovers(serie, chapters);
+
     return this.mountEmptyBook(serie, id, chapters);
   }
 
-  // O capítulo de um livro é o próprio arquivo: não há nada para extrair.
   protected async generateChapter(
     _serieName: string,
     chapter: BookChapter,
@@ -94,6 +94,70 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
     }
 
     return this.orderChapters(books);
+  }
+
+  private async createChapterCovers(
+    serie: SerieForm,
+    chapters: BookChapter[],
+  ): Promise<void> {
+    for (const chapter of chapters) {
+      chapter.coverImage = await this.resolveChapterCover(
+        serie.name,
+        serie.cover_path,
+        chapter,
+      );
+    }
+  }
+
+  private async resolveChapterCover(
+    serieName: string,
+    fallbackCover: string,
+    chapter: BookChapter,
+  ): Promise<string> {
+    const outputDir = path.join(this.showcaseImages, serieName, chapter.sanitizedName);
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const cover = await this.generateBookCover(chapter.archivesPath, outputDir);
+        if (cover) return cover;
+      } catch (e) {
+        console.warn(`Capa de "${chapter.name}" falhou (tentativa ${attempt}):`, e);
+      }
+    }
+
+    console.warn(`Sem capa para "${chapter.name}", usando a capa da série.`);
+    return fallbackCover;
+  }
+
+  private async generateBookCover(filePath: string, outputDir: string): Promise<string> {
+    if (path.extname(filePath).toLowerCase() === '.epub') {
+      const cover = await this.extractEpubCover(filePath, outputDir);
+      if (cover) return cover;
+    }
+    return this.imageManager.generateCover(filePath, outputDir);
+  }
+
+  private async extractEpubCover(filePath: string, outputDir: string): Promise<string> {
+    try {
+      await fse.ensureDir(outputDir);
+      const images = await this.archiveManager.listImages(filePath);
+      const entry = images.find((e) => /cover|capa/i.test(path.basename(e))) ?? images[0];
+      if (!entry) return '';
+
+      const [raw] = await this.archiveManager.extractEntries(
+        filePath,
+        [entry],
+        outputDir,
+      );
+      if (!raw) return '';
+
+      const normalized = await this.imageManager.normalizeCover(raw);
+      await this.imageManager.clearChapter(outputDir);
+      return normalized;
+    } catch (e) {
+      console.warn('Heurística de capa do EPUB falhou:', filePath, e);
+      return '';
+    }
   }
 
   private mountEmptyBook(serie: SerieForm, id: number, chapters: BookChapter[]): Book {
@@ -121,7 +185,7 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
       totalChapters: chapters.length,
       chaptersRead: 0,
       readingData: {
-        lastChapterId: 1,
+        lastChapterId: 0,
         lastOpenedAt: '',
         lastOpenedChapterId: 0,
         lastReadAt: now,
@@ -144,5 +208,28 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
       createdAt: now,
       deletedAt: '',
     };
+  }
+
+  private async hasValidCover(cover?: string): Promise<boolean> {
+    if (!cover) return false;
+    return this.imageManager.isImageHealthy(this.imageManager.decodeMediaUrl(cover));
+  }
+
+  // Gera as capas que faltam (ou estão corrompidas) de um livro; true se mudou algo
+  public async fillMissingCovers(book: Book): Promise<boolean> {
+    let changed = false;
+
+    for (const chapter of book.chapters) {
+      if (await this.hasValidCover(chapter.coverImage)) continue;
+
+      const cover = await this.resolveChapterCover(book.name, book.coverImage, chapter);
+
+      if (cover !== chapter.coverImage) {
+        chapter.coverImage = cover;
+        changed = true;
+      }
+    }
+
+    return changed;
   }
 }

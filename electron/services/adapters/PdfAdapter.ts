@@ -14,7 +14,6 @@ export default class PdfAdapter extends LibrarySystem implements MediaAdapter {
   private readonly imageManager: ImageManager = new ImageManager();
 
   public async getPages(chapterPath: string): Promise<MediaContent> {
-    // Processamento PDF -> Apenas para obter contagem de páginas
     const data = await fse.readFile(chapterPath);
     const pdf = await pdfjsLib.getDocument({
       data: new Uint8Array(data),
@@ -24,8 +23,6 @@ export default class PdfAdapter extends LibrarySystem implements MediaAdapter {
 
     const totalPages = pdf.numPages;
 
-    // Retornamos o PDF original como recurso principal
-    // O visualizador (BookViewer) usará o pdf.js para renderizar via Canvas
     const pdfUrl = this.imageManager.getMediaUrl(chapterPath);
 
     return {

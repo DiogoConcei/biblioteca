@@ -138,7 +138,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getChapter: (
       serieName: string,
       chapter_id: number,
-    ): Promise<APIResponse<MediaContent>> =>
+    ): Promise<APIResponse<{ content: MediaContent; reading: ReadingState | null }>> =>
       ipcRenderer.invoke('chapter:get-single', serieName, chapter_id),
     saveLastRead: (
       serieId: number,

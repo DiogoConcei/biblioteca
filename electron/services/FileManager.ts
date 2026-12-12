@@ -118,7 +118,6 @@ export default class FileManager extends LibrarySystem {
         return {
           ...c,
           archivesPath: newArchivesPath,
-          // Para livros, o chapterPath é o próprio arquivo original (PDF/EPUB)
           chapterPath:
             serieData.literatureForm === 'Book' ? newArchivesPath : c.chapterPath,
         };

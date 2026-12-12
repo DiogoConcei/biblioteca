@@ -7,8 +7,8 @@ import SpotlightLayout from '../seriePage/SpotlightLayout/SpotlightLayout';
 // Isso é realmente uma constante
 export const LAYOUTS: Record<ViewMode, ComponentType<LayoutProps>> = {
   [ViewMode.LIST]: ListLayout,
-  [ViewMode.GALLERY]: SpotlightLayout,
-  [ViewMode.SPOTLIGHT]: ListLayout,
+  [ViewMode.GALLERY]: ListLayout,
+  [ViewMode.SPOTLIGHT]: SpotlightLayout,
 };
 
 //  Isso é uma função (util)

@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+} from 'react';
 import { EpubView } from 'react-reader';
 
 import { EpubViewerRef } from '@/shared/types/components.interfaces';
@@ -24,6 +31,8 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
     const renditionRef = useRef<EpubRendition | null>(null);
     const listenerRef = useRef<RelocatedCallback | null>(null);
     const tocRef = useRef<TocItem[]>([]);
+    // Enquanto restaura a posição salva, relocações não são gravadas (não são leitura do usuário)
+    const restoringRef = useRef(true);
     const [isReady, setIsReady] = useState(false);
     const [buffer, setBuffer] = useState<ArrayBuffer | null>(null);
     const [initialLocationLoaded, setInitialLocationLoaded] = useState(false);
@@ -36,20 +45,27 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
         prev: () => {
           void renditionRef.current?.prev();
         },
-        goTo: (l: Locator) => {
+        goTo: (l: Locator | { kind: 'href'; href: string }) => {
           if (l.kind === 'cfi') {
             void renditionRef.current?.display(l.cfi);
+          } else if (l.kind === 'href') {
+            void renditionRef.current?.display(l.href);
           }
         },
         listenerRef,
       }),
     );
-
+    useEffect(() => {
+      return () => {
+        renditionRef.current = null;
+      };
+    }, []);
     // Baixa o EPUB e guarda como ArrayBuffer
     useEffect(() => {
       if (!url) return;
 
       let isMounted = true;
+      restoringRef.current = true;
       setBuffer(null);
       setInitialLocationLoaded(false);
       setIsReady(false);
@@ -72,61 +88,71 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
     }, [url]);
 
     // Isso aqui vai ficar uma store ou hook, ja é interessante começar a trabalhar nisso agora
-    // Aplica tema, fonte e modo de leitura quando as configurações mudam
+    // Aplica tema, fonte e modo de leitura. Usada na abertura (antes do display)
+    // e quando as configurações mudam.
+    const applySettings = useCallback(
+      (rendition: EpubRendition) => {
+        rendition.themes.fontSize(`${settings.fontSize}px`);
+        rendition.themes.font(settings.fontFamily);
+        rendition.spread(readingMode === 'single' ? 'none' : 'auto');
+
+        const colors =
+          THEME_COLORS[settings.theme as keyof typeof THEME_COLORS] ?? THEME_COLORS.dark;
+
+        rendition.themes.register('custom', {
+          html: {
+            margin: '0 !important',
+            padding: '0 !important',
+            height: '100% !important',
+          },
+          body: {
+            background: 'transparent !important',
+            color: `${colors.text} !important`,
+            padding: '40px 60px !important',
+            'line-height': `${settings.lineHeight} !important`,
+          },
+          // Sobrescreve o paddingLeft/paddingRight inline que o epub.js coloca na paginação
+          'body.epub-cover-page': {
+            padding: '0 !important',
+            margin: '0 !important',
+            height: '100% !important',
+            overflow: 'hidden !important',
+          },
+          'body.epub-cover-page > *': {
+            width: '100% !important',
+            height: '100% !important',
+            margin: '0 !important',
+            padding: '0 !important',
+          },
+          'body.epub-cover-page img': {
+            width: '100% !important',
+            height: '100% !important',
+            'max-width': 'none !important',
+            'max-height': 'none !important',
+            'object-fit': 'cover !important',
+            display: 'block !important',
+          },
+          a: { color: `${colors.link} !important` },
+          'body:not(.epub-cover-page) img, body:not(.epub-cover-page) figure': {
+            'max-width': '100% !important',
+            height: 'auto !important',
+          },
+        });
+
+        rendition.themes.select('custom');
+      },
+      [settings, readingMode],
+    );
+
+    // Reaplica quando as configurações mudam (depois que o livro já abriu)
     useEffect(() => {
       const rendition = renditionRef.current;
       if (!rendition || !isReady) return;
 
-      rendition.themes.fontSize(`${settings.fontSize}px`);
-      rendition.themes.font(settings.fontFamily);
-      rendition.spread(readingMode === 'single' ? 'none' : 'auto');
+      applySettings(rendition);
+    }, [applySettings, isReady]);
 
-      const colors =
-        THEME_COLORS[settings.theme as keyof typeof THEME_COLORS] ?? THEME_COLORS.dark;
-
-      rendition.themes.register('custom', {
-        html: {
-          margin: '0 !important',
-          padding: '0 !important',
-          height: '100% !important',
-        },
-        body: {
-          background: 'transparent !important',
-          color: `${colors.text} !important`,
-          padding: '40px 60px !important',
-          'line-height': `${settings.lineHeight} !important`,
-        },
-        // Sobrescreve o paddingLeft/paddingRight inline que o epub.js coloca na paginação
-        'body.epub-cover-page': {
-          padding: '0 !important',
-          margin: '0 !important',
-          height: '100% !important',
-          overflow: 'hidden !important',
-        },
-        'body.epub-cover-page > *': {
-          width: '100% !important',
-          height: '100% !important',
-          margin: '0 !important',
-          padding: '0 !important',
-        },
-        'body.epub-cover-page img': {
-          width: '100% !important',
-          height: '100% !important',
-          'max-width': 'none !important',
-          'max-height': 'none !important',
-          'object-fit': 'cover !important',
-          display: 'block !important',
-        },
-        a: { color: `${colors.link} !important` },
-        'body:not(.epub-cover-page) img, body:not(.epub-cover-page) figure': {
-          'max-width': '100% !important',
-          height: 'auto !important',
-        },
-      });
-
-      rendition.themes.select('custom');
-    }, [settings, isReady, readingMode]);
-    const emitLocation = (rendition: EpubRendition, cfi: string) => {
+    const emitLocation = (rendition: EpubRendition, cfi: string, persist = true) => {
       const { locations } = rendition.book;
       const start = rendition.currentLocation()?.start;
 
@@ -136,7 +162,7 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
 
       const locator = toEpubLocator(rendition.book.locations, cfi);
 
-      listenerRef.current?.(locator);
+      if (persist) listenerRef.current?.(locator);
 
       onLocationChange(
         cfi,
@@ -147,12 +173,15 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
       );
     };
 
-    // Utilitário
-    // Abre o livro na última posição lida e depois gera as "locations"
     // (necessárias para calcular página/porcentagem)
     const initializeBook = async (rendition: EpubRendition) => {
+      // Se o EpubView recriar o livro/rendition (ou desmontar) no meio,
+      // esta inicialização fica velha e deve parar sem mexer em nada
+      const isStale = () => renditionRef.current !== rendition;
+
       try {
         await rendition.book.ready;
+        if (isStale()) return;
 
         (rendition as RenditionWithHooks).hooks?.content?.register((contents) => {
           const doc = contents.document;
@@ -225,9 +254,13 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
             }
           }
         });
-        setIsReady(true);
+
+        // Layout final (tema, fonte, spread) ANTES de abrir na posição salva,
+        // para o epub.js calcular a página do CFI já com o layout definitivo
+        applySettings(rendition);
 
         const target = lastCfi?.trim() || undefined;
+        console.log('[EPUB] alvo (lastCfi):', target); // TEMP: diagnóstico
         try {
           await rendition.display(target);
         } catch (err) {
@@ -235,16 +268,56 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
           if (target) await rendition.display(); // tenta o início do livro
         }
 
+        if (isStale()) return;
+        // TEMP: diagnóstico
+        console.log('[EPUB] após 1º display:', rendition.currentLocation()?.start?.cfi);
+
+        // Só depois do display: o effect de configurações passa a valer
+        setIsReady(true);
+
         if (rendition.book.spine.length > 0) {
-          await rendition.book.locations.generate(1600);
+          try {
+            await rendition.book.locations.generate(1600);
+          } catch (err) {
+            // Livro destruído durante a geração: inicialização velha, descarta
+            if (isStale()) return;
+            throw err;
+          }
+        }
+
+        if (isStale()) return;
+
+        // Imagens e fontes terminam de carregar depois do 1º display, e o epub.js limita o
+        // scroll inicial pela largura que o capítulo tinha naquele instante. Com o capítulo
+        // estável, repete o display para cair no ponto certo (o loading ainda cobre a tela).
+        if (target) {
+          try {
+            await rendition.display(target);
+          } catch (err) {
+            console.error('[EPUB] Falha ao reposicionar:', err);
+          }
+          if (isStale()) return;
+          // TEMP: diagnóstico
+          console.log(
+            '[EPUB] após reposicionar:',
+            rendition.currentLocation()?.start?.cfi,
+          );
         }
 
         setInitialLocationLoaded(true);
 
+        // Emissão inicial só atualiza a UI; não persiste (não é leitura do usuário)
         const cfi = rendition.currentLocation()?.start?.cfi;
-        if (cfi) emitLocation(rendition, cfi);
+        if (cfi) emitLocation(rendition, cfi, false);
+
+        // As relocações geradas pela restauração chegam de forma assíncrona;
+        // só depois delas o autosave passa a gravar
+        setTimeout(() => {
+          restoringRef.current = false;
+        }, 500);
       } catch (err) {
         console.error('[EPUB] Erro ao inicializar livro:', err);
+        restoringRef.current = false;
         setInitialLocationLoaded(true); // garante a saída do loading
       }
     };
@@ -271,9 +344,12 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
           url={buffer}
           location={null}
           locationChanged={(cfi: string) => {
-            if (renditionRef.current) emitLocation(renditionRef.current, cfi);
+            if (renditionRef.current) {
+              emitLocation(renditionRef.current, cfi, !restoringRef.current);
+            }
           }}
           getRendition={(rendition) => {
+            console.log('[EPUB] getRendition chamado'); // TEMP: diagnóstico
             const epubRendition = rendition as unknown as EpubRendition;
             renditionRef.current = epubRendition;
             void initializeBook(epubRendition);

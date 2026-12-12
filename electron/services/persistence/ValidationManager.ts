@@ -3,7 +3,7 @@ import fse from 'fs-extra';
 
 import FileSystem from '../abstract/LibrarySystem.ts';
 import { Literatures, APIResponse } from '../../types/electron-auxiliar.interfaces.ts';
-import { TieIn } from '../../types/comic.interfaces.ts';
+import { TieIn } from '../../types/tieIn.interfaces.ts';
 
 export default class ValidationManager extends FileSystem {
   constructor() {

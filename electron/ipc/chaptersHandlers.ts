@@ -7,12 +7,7 @@ import ManagerFactory from '../services/adapters/ManagerFactory.ts';
 import MediaFactory from '../services/adapters/MediaFactory.ts';
 import { MarkReadResult } from '../types/history.interfaces.ts';
 import { graphChapter, ReadingState } from '@shared/types/serie-model.interfaces';
-import {
-  GetChapterResponse,
-  LiteratureChapter,
-  Literatures,
-} from '../types/electron-auxiliar.interfaces.ts';
-import { ReadingStatus } from '../../src/shared/types/series.interfaces.ts';
+import { Literatures } from '../types/electron-auxiliar.interfaces.ts';
 import { APIResponse } from '../types/electron-auxiliar.interfaces.ts';
 import CollectionManager from '../services/content/CollectionManager.ts';
 import HistoryManager from '../services/persistence/HistoryManager.ts';
@@ -20,7 +15,7 @@ import {
   Collection,
   SerieInCollection,
 } from '../../src/shared/types/collections.interfaces.ts';
-import { LastReadResult, SerieHistoryEntry } from '../types/history.interfaces.ts';
+import { SerieHistoryEntry } from '../types/history.interfaces.ts';
 import ImageManager from '../services/processing/ImageManager.ts';
 import { TieIn } from '../types/tieIn.interfaces.ts';
 import { MediaContent } from '../types/media.interfaces.ts';
@@ -111,7 +106,7 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
       _event,
       serieName: string,
       chapter_id: number,
-    ): Promise<APIResponse<MediaContent>> => {
+    ): Promise<APIResponse<{ content: MediaContent; reading: ReadingState | null }>> => {
       try {
         const dataPath = await fileManager.getDataPath(serieName);
 
@@ -125,14 +120,16 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
         const chapter = serieData.chapters.find(
           (c) => Number(c.id) === Number(chapter_id),
         );
-        if (!chapter) throw new Error(`Capítulo ${chapter_id} não encontrado`);
+
+        if (!chapter)
+          return { success: false, error: `Capítulo ${chapter_id} não encontrado` };
 
         const adapter = MediaFactory.getAdapter(chapter.chapterPath);
         const content = await adapter.getPages(chapter.chapterPath);
 
         return {
           success: true,
-          data: content,
+          data: { content, reading: chapter.reading },
         };
       } catch (e) {
         return { success: false, error: String(e) };
@@ -204,7 +201,6 @@ export default function chaptersHandlers(ipcMain: IpcMain) {
         const events = await historyManager.getReadEvents();
         const lastEvent = events.find((e) => e.serieId === serieId);
 
-        // No handler 'chapter:acess-last-read':
         const targetId =
           serie.readingData.lastOpenedChapterId || serie.readingData.lastChapterId;
 

@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Locator, ReadingState } from '@shared/types/serie-model.interfaces';
-
-interface UseAutoSaveProps {
-  serieId: number;
-  chapterId: number;
-  enabled?: boolean;
-  delay?: number;
-}
+import { UseAutoSaveProps } from '../types/reader-types';
 
 export function useAutoSave({
   serieId,
@@ -27,7 +21,15 @@ export function useAutoSave({
     if (!stateToSave) return;
 
     pendingStateRef.current = null;
-    await window.electronAPI.chapters.saveLastRead(serieId, chapterId, stateToSave);
+    const response = await window.electronAPI.chapters.saveLastRead(
+      serieId,
+      chapterId,
+      stateToSave,
+    );
+    if (!response.success) {
+      console.error('[autosave] falhou:', response.error);
+      pendingStateRef.current ??= stateToSave;
+    }
   }, [serieId, chapterId]);
 
   const scheduleSave = useCallback(
@@ -50,24 +52,23 @@ export function useAutoSave({
     [enabled, delay, flush],
   );
 
-  // Salva ao fechar a janela do Electron
   useEffect(() => {
     const unsubscribe = window.electronAPI.windowAction.onBeforeClose(async () => {
-      await flush();
-      window.electronAPI.windowAction.confirmReadyToClose();
+      try {
+        await flush();
+      } finally {
+        window.electronAPI.windowAction.confirmReadyToClose();
+      }
     });
-
     return unsubscribe;
   }, [flush]);
 
-  // Salva ao sair da rota do leitor
   useEffect(() => {
     return () => {
       void flush();
     };
   }, [flush]);
 
-  // Atalho manual Ctrl + S
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {

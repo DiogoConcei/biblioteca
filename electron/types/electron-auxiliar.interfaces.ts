@@ -2,7 +2,7 @@ import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { DownloadStatus } from '@shared/types/serie-model.interfaces';
 import { Manga, MangaChapter } from './manga.interfaces';
 import { Book, BookChapter } from './book.interfaces';
-import { MediaContent } from './media.interfaces';
+import { MediaContent, MediaType } from './media.interfaces';
 import { Comic, ComicEdition } from './comic.interfaces';
 import { TieIn } from './tieIn.interfaces';
 import { ReadingStatus } from '../../src/shared/types/series.interfaces';
@@ -41,7 +41,7 @@ export interface ChapterView {
   serieId: number;
   chapterName: string;
   isLoading: boolean;
-  type: 'graph' | 'book' | 'pdf';
+  type: MediaType;
   originalPath?: string;
   isDownloaded: DownloadStatus;
   pages: string[];

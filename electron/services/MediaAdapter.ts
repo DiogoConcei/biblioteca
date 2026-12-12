@@ -9,11 +9,7 @@ import { fileTypeFromBuffer } from 'file-type';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createCanvas } from '@napi-rs/canvas';
 
-import {
-  ExtractCoverInput,
-  ExtractCoverMetadata,
-  ExtractCoverResult,
-} from '../types/media.interfaces';
+import { ExtractCoverInput, ExtractCoverResult } from '../types/media.interfaces';
 
 import FileManager from './FileManager';
 

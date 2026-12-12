@@ -1,5 +1,6 @@
 import path from 'path';
 import fse from 'fs-extra';
+// Só durante o app normal
 // import { app } from 'electron';
 
 import { AppConfig } from '../../types/settings.interfaces';

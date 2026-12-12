@@ -190,6 +190,7 @@ export default class HistoryManager extends LibrarySystem {
       return { success: false, error: String(e) };
     }
   }
+
   private async removeFromHistory(serie: graphSerie): Promise<void> {
     try {
       const history: HistoryFile = await fse.readJSON(this.historyFile);

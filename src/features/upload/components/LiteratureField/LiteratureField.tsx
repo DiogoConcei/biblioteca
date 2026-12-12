@@ -13,8 +13,8 @@ export default function LiteratureField({ register, error }: FormInputProps) {
         <input type="radio" value="Quadrinho" id="Quadrinho" {...register} />
         <label htmlFor="Quadrinho">Quadrinho</label>
 
-        <input type="radio" value="Books" id="Books" {...register} />
-        <label htmlFor="Books">Livro</label>
+        <input type="radio" value="Book" id="Book" {...register} />
+        <label htmlFor="Book">Livro</label>
       </div>
 
       {error && <p className={styles.error}>{error.message}</p>}

@@ -2,8 +2,16 @@ import { useEffect, useState, useMemo } from 'react';
 
 import { useUIStore } from '../../../shared/store/useUIStore';
 import useSerieStore from '../../../shared/store/useSerieStore';
-import { ChapterView } from '../../../../electron/types/electron-auxiliar.interfaces';
-import { ChapterResource } from '../../../../electron/types/media.interfaces';
+import {
+  APIResponse,
+  ChapterView,
+} from '../../../../electron/types/electron-auxiliar.interfaces';
+import {
+  ChapterResource,
+  MediaContent,
+  MediaType,
+} from '../../../../electron/types/media.interfaces';
+import { ReadingState } from '@shared/types/serie-model.interfaces';
 
 export default function useChapter(
   serieName: string,
@@ -17,7 +25,7 @@ export default function useChapter(
 
   const [pages, setPages] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [mediaType, setMediaType] = useState<'comic' | 'book' | 'pdf'>('comic');
+  const [mediaType, setMediaType] = useState<MediaType>('graph');
   const [currentPage, setCurrentPage] = useState(0);
   const [originalPath, setOriginalPath] = useState<string | undefined>();
   const [lastCfi, setLastCfi] = useState<string | undefined>();
@@ -30,33 +38,39 @@ export default function useChapter(
       setPages([]);
 
       try {
-        const response = await window.electronAPI.chapters.getChapter(
-          serieName,
-          chapterId,
+        const response: APIResponse<{
+          content: MediaContent;
+          reading: ReadingState | null;
+        }> = await window.electronAPI.chapters.getChapter(serieName, chapterId);
+
+        if (!response.success || !response.data) {
+          setError('Falha em carregar os dados do capítulo :)');
+          return;
+        }
+
+        const resources = response.data.content.resources;
+        const pagesArray = resources.map((res: string | ChapterResource) =>
+          typeof res === 'string' ? res : res.path,
         );
 
-        if (response.success && response.data) {
-          const resources = response.data.resources;
+        setMediaType(response.data.content.type);
+        setPages(pagesArray);
+        setOriginalPath(response.data.content.originalPath);
 
-          const pagesArray = resources.map((res: string | ChapterResource) =>
-            typeof res === 'string' ? res : res.path,
-          );
+        const anchor = response.data.reading?.anchor;
 
-          setMediaType(response.data.type);
-          setPages(pagesArray);
-          setOriginalPath(response.data.originalPath);
-          setLastCfi(response.lastCfi);
-
-          const resolvedLastPage =
-            response.lastPageRead !== undefined ? response.lastPageRead : '';
-
-          setLastPageRead(resolvedLastPage);
-          setCurrentPage(resolvedLastPage ?? 0);
+        if (anchor?.kind === 'cfi') {
+          setLastCfi(anchor.cfi);
+          setLastPageRead(undefined);
+          setCurrentPage(0);
+        } else if (anchor?.kind === 'page') {
+          setLastCfi(undefined);
+          setLastPageRead(anchor.page);
+          setCurrentPage(anchor.page);
         } else {
-          console.error('get-single falhou:', response.error);
-          setError(
-            'Infelizmente não conseguimos encontrar o seu capítulo. Tente baixar novamente ou verifique a página de configurações para mais detalhes.',
-          );
+          setLastCfi(undefined);
+          setLastPageRead(undefined);
+          setCurrentPage(0);
         }
       } catch (err) {
         setError(String(err));

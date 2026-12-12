@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { List } from 'lucide-react';
 
 import useSettingsStore from '../../../shared/store/useSettingsStore';
@@ -12,6 +12,9 @@ import { ChapterView } from '../../../../electron/types/electron-auxiliar.interf
 import ReaderIndex from './ReaderIndex';
 import UnsupportedFile from './UnsupportedFile';
 import styles from './BookViewer.module.scss';
+import { Locator } from '@shared/types/serie-model.interfaces';
+import { useAutoSave } from '../hooks/useSave';
+import { toPdfLocator } from '../utils/viewer-utils';
 
 export default function PdfReader({ chapter }: { chapter: ChapterView }) {
   const { settings } = useSettingsStore();
@@ -39,6 +42,25 @@ export default function PdfReader({ chapter }: { chapter: ChapterView }) {
     onPrev: handlePrevPage,
     enabled: !isIndexOpen,
   });
+
+  const { scheduleSave } = useAutoSave({
+    serieId: chapter.serieId,
+    chapterId: chapter.id,
+    enabled: true,
+  });
+
+  const initialPageRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (totalPages <= 0) return;
+
+    if (initialPageRef.current === null) {
+      initialPageRef.current = currentPage;
+      return;
+    }
+
+    scheduleSave(toPdfLocator(currentPage, totalPages));
+  }, [currentPage, totalPages, scheduleSave]);
 
   return (
     <article className={styles.bookViewer}>

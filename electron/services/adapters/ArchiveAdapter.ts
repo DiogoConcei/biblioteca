@@ -21,7 +21,7 @@ export default class ArchiveAdapter extends LibrarySystem implements MediaAdapte
         .map((f) => this.imageManager.getMediaUrl(path.join(chapterPath, f)));
 
       return {
-        type: 'comic',
+        type: 'graph',
         resources: images,
         totalResources: images.length,
       };
@@ -44,7 +44,7 @@ export default class ArchiveAdapter extends LibrarySystem implements MediaAdapte
       .map((f) => this.imageManager.getMediaUrl(path.join(outputDir, f)));
 
     return {
-      type: 'comic',
+      type: 'graph',
       resources: images,
       totalResources: images.length,
     };

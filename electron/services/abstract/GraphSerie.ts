@@ -41,7 +41,6 @@ export default abstract class GraphSerie<
     }
   }
 
-  // Por enquanto, até estar estabelecido pelo menos
   protected async processBackground(serieData: T): Promise<void> {
     const isImg = await this.imageManager.isImage(serieData.backgroundImage);
 
@@ -136,7 +135,7 @@ export default abstract class GraphSerie<
 
   async createChapter(
     serieName: string,
-    chaptersPath: string, // novo
+    chaptersPath: string,
     archivePath: string,
     id: number,
   ): Promise<graphChapter> {

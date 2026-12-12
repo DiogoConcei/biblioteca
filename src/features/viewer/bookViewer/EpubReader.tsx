@@ -13,6 +13,7 @@ import ReaderIndex from './ReaderIndex';
 import UnsupportedFile from './UnsupportedFile';
 import styles from './BookViewer.module.scss';
 import { useAutoSave } from '../hooks/useSave';
+import { TocItem } from '../types/epub-types';
 
 export default function EpubReader({ chapter }: { chapter: ChapterView }) {
   const { settings } = useSettingsStore();
@@ -39,7 +40,17 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
 
   const url = epubUrl(chapter);
 
-  const { scheduleSave, flush } = useAutoSave({
+  // No EpubReader.tsx, antes do return:
+  const handleSelectTocItem = (item: TocItem) => {
+    if (!item.href) return;
+    // Se estendeu o goTo para aceitar href:
+    epubRef.current?.goTo({ kind: 'href', href: item.href });
+
+    // OU, se criou um método separado no adapter (ex: goToHref):
+    // epubRef.current?.goToHref(item.href);
+  };
+
+  const { scheduleSave } = useAutoSave({
     serieId: chapter.serieId,
     chapterId: chapter.id,
     enabled: true,
@@ -54,7 +65,6 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
   return (
     <article className={styles.bookViewer}>
       <ViewerMenu chapter={chapter} scale={scale} setScale={setScale} />
-
       <section className={styles.viewport}>
         <div className={styles.renderContainer}>
           {url ? (
@@ -76,7 +86,6 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
           )}
         </div>
       </section>
-
       <div className={styles.controls}>
         <div className={styles.leftGroup}>
           <button
@@ -96,16 +105,15 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
           goToPage={() => {}}
           percent={readingPercent ?? undefined}
         />
-
-        {isIndexOpen && (
-          <ReaderIndex
-            toc={toc}
-            onSelectItem={() => {}}
-            onClose={() => setIsIndexOpen(false)}
-            indexRef={indexRef}
-          />
-        )}
       </div>
+      {isIndexOpen && (
+        <ReaderIndex
+          toc={toc}
+          onSelectItem={handleSelectTocItem}
+          onClose={() => setIsIndexOpen(false)}
+          indexRef={indexRef}
+        />
+      )}{' '}
     </article>
   );
 }

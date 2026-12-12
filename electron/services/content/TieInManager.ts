@@ -4,7 +4,8 @@ import fse from 'fs-extra';
 import FileManager from '../FileManager';
 import ImageManager from '../processing/ImageManager';
 import storageManager from '../StorageManager';
-import { ComicTieIn, TieIn, ComicEdition } from '../../types/comic.interfaces';
+import { ComicTieIn, TieIn } from '../../types/tieIn.interfaces';
+import { ComicEdition } from '../../types/comic.interfaces';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
   ReadingStatus,
@@ -161,6 +162,7 @@ export default class TieInManager extends LibrarySystem {
     return {
       id,
       name: '',
+      backgroundGallery: '',
       sanitizedName: '',
       archivesPath: '',
       chaptersPath: '',
@@ -179,6 +181,8 @@ export default class TieInManager extends LibrarySystem {
       literatureForm: LiteratureForm.COMIC,
       chapters: [],
       readingData: {
+        lastOpenedChapterId: 0,
+        lastOpenedAt: '',
         lastChapterId: 0,
         lastReadAt: '',
       },
@@ -239,8 +243,8 @@ export default class TieInManager extends LibrarySystem {
       createdAt,
       isRead: false,
       isDownloaded: 'not_downloaded',
+      reading: null,
       page: {
-        lastPageRead: 0,
         favoritePage: 0,
       },
     };

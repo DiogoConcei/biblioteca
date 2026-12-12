@@ -9,7 +9,7 @@ import ArchiveManager from './ArchiveManager.ts';
 import PdfManager from './PdfManager.ts';
 import { ComicEdition } from '../../types/comic.interfaces.ts';
 import { randomUUID } from 'crypto';
-import { SuggestedCover } from '../../ipc/uploadHandlers.ts';
+import { SuggestedCover } from '../../types/electron-auxiliar.interfaces.ts';
 
 type CoverPlan = { chapters: number; pages: number[]; defaultPage: number };
 
@@ -297,7 +297,7 @@ export default class ImageManager extends LibrarySystem {
   public async generateCover(inputFile: string, outputPath: string): Promise<string> {
     if (!inputFile) return '';
     let resultCover: string = '';
-    const ext = path.extname(inputFile);
+    const ext = path.extname(inputFile).toLowerCase();
 
     try {
       if (ext === '.pdf') {

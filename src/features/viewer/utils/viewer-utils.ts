@@ -57,3 +57,10 @@ export const toEpubLocator = (locations: Locations, cfi: string): Locator => {
     percent: Math.min(1, Math.max(0, locations.percentageFromCfi(cfi))),
   };
 };
+
+export const toPdfLocator = (page: number, numPages: number): Locator => ({
+  kind: 'page',
+  page,
+  percent: numPages > 1 ? page / (numPages - 1) : 0,
+  totalPages: numPages,
+});

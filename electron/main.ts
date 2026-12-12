@@ -220,7 +220,10 @@ function createWindow() {
   let isClosing = false;
 
   win.on('close', (event) => {
-    if (isClosing) return;
+    if (isClosing) {
+      event.preventDefault();
+      return;
+    }
     isClosing = true;
 
     event.preventDefault();
@@ -232,7 +235,7 @@ function createWindow() {
       win?.destroy();
     };
 
-    const fallbackTimer = setTimeout(finishClose, 1500);
+    const fallbackTimer = setTimeout(finishClose, 3000);
     ipcMain.once('window:ready-to-close', finishClose);
   });
 

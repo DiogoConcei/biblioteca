@@ -1,67 +1,79 @@
-import { useParams, Link } from 'react-router-dom';
-import { Tag, BookOpen, User, Globe, LibraryBig } from 'lucide-react';
-import Rating from '@/shared/components/Rating/Rating';
-import CollectionButton from '@/shared/components/CollectionButton/CollectionButton';
-import Favorite from '@/shared/components/FavoriteButton/Favorite';
-import useSerieStore from '@/shared/store/useSerieStore';
-import { useUIStore } from '@/shared/store/useUIStore';
-import useSerie from '@/shared/hooks/useSerie';
-import useAction from '@/shared/hooks/useAction';
+import { Book, BookChapter } from '../../../../../electron/types/book.interfaces';
+import { CompiledBookItem } from '../../types/spotligth-interfaces';
 
-import { Book } from '../../../../../electron/types/book.interfaces';
-import Loading from '@/shared/components/Loading/Loading';
+import Rating from '@/shared/components/Rating/Rating';
 import DownloadButton from '@/shared/components/DonwloadButton/DownloadButton';
+import CollectionButton from '@/shared/components/CollectionButton/CollectionButton';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+
+import {
+  buildCompiledBooks,
+  getContinueChapter,
+  getContinueLabel,
+  getReadingProgress,
+  getVisitedMarkers,
+} from '../../utils/chapter-utils';
+
+import useAction from '@/shared/hooks/useAction';
+import useImage from '@/shared/hooks/useImage';
+import useSerie from '@/shared/hooks/useSerie';
+import useSerieStore from '@/shared/store/useSerieStore';
+
+import { ChevronLeft, ChevronRight, LibraryBig } from 'lucide-react';
 
 import styles from './SpotlightLayout.module.scss';
 
 export default function SpotlightLayout() {
   const { book_name: rawSerieName } = useParams<{ book_name: string }>();
   const serie_name = decodeURIComponent(rawSerieName ?? '');
-
-  // Hook customizado busca a série na base de Livros
   useSerie(serie_name, 'Books');
 
   const serie = useSerieStore((state) => state.serie) as Book;
-  const chapters = useSerieStore((state) => state.chapters);
-  const loading = useUIStore((state) => state.loading);
+  const chapters = useSerieStore((state) => state.chapters) as BookChapter[];
+
+  const { previewSrc, loadExistingImage, encodeImage } = useImage();
   const { OpenLastChapter } = useAction();
 
-  if (loading || !serie) {
-    return <Loading />;
-  }
+  const target = getContinueChapter(serie.readingData, chapters);
+  const label = getContinueLabel(target);
+  const { percent: progressPercent, stats } = getReadingProgress(target);
+  const visitedMarkers = getVisitedMarkers(target);
 
-  const tags = [...serie.tags].sort((a, b) => a.localeCompare(b));
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const compiledBooks = useMemo(
+    () => buildCompiledBooks(chapters, target?.id),
+    [chapters, target?.id],
+  );
+  const currentIndex = compiledBooks.findIndex((b) => b.isCurrent);
 
-  // Utilitário para converter path local em URL do protocolo
-  const getImageUrl = (path: string) => {
-    if (!path || path.startsWith('lib-media://') || path.startsWith('data:')) return path;
-    // Codifica para Base64 seguro para URL
-    const encoded = btoa(unescape(encodeURIComponent(path)));
-    return `lib-media://local/${encoded}`;
+  const handleScrollCarousel = (direction: 'left' | 'right') => {
+    if (!carouselRef.current) return;
+    const offset = direction === 'left' ? -420 : 420;
+    carouselRef.current.scrollBy({ left: offset, behavior: 'smooth' });
   };
 
-  // Cálculo de progresso de leitura
-  // Livros geralmente têm 1 "capítulo" (o arquivo PDF/EPUB em si).
-  // A leitura é baseada na página salva daquele arquivo.
-  const mainFile = chapters[0];
-  const currentPage = mainFile?.page?.lastPageRead || 0;
+  useEffect(() => {
+    loadExistingImage(serie?.coverImage ?? '');
+  }, [serie?.coverImage, loadExistingImage]);
 
   return (
     <main className={styles.bookPage}>
-      {/* Background desfocado para imersão */}
       <div
         className={styles.heroBackground}
         style={{
-          backgroundImage: `url('${getImageUrl(serie.coverImage)}')`,
+          backgroundImage: previewSrc ? `url('${previewSrc}')` : undefined,
         }}
       />
+
       <div className={styles.overlay} />
 
       <div className={styles.contentWrapper}>
         <section className={styles.bookHeader}>
           <figure className={styles.coverContainer}>
             <img
-              src={getImageUrl(serie.coverImage)}
+              src={previewSrc}
               alt={`Capa do livro ${serie.name}`}
               className={styles.coverImage}
             />
@@ -69,82 +81,158 @@ export default function SpotlightLayout() {
 
           <div className={styles.bookMetadata}>
             <div className={styles.titleSection}>
+              {chapters.length > 1 && (
+                <span className={styles.eyebrow}>
+                  <LibraryBig /> · LIVRO {currentIndex + 1} DE {chapters.length}
+                </span>
+              )}
               <h1>{serie.name}</h1>
-              <h2 className={styles.author}>
-                <User size={18} /> {serie.author || 'Autor Desconhecido'}
-              </h2>
+              <p className={styles.author}>{serie.author || 'Autor Desconhecido'}</p>
             </div>
 
             <div className={styles.infoGrid}>
               <div className={styles.infoItem}>
-                <span>Status</span>
+                <span>STATUS</span>
                 <p>{serie.metadata.status || 'Não iniciado'}</p>
               </div>
               <div className={styles.infoItem}>
-                <span>Idioma</span>
-                <p>
-                  <Globe size={14} /> {serie.language || 'Desconhecido'}
-                </p>
+                <span>IDIOMA</span>
+                <p>{serie.language || 'Desconhecido'}</p>
               </div>
               <div className={styles.infoItem}>
-                <span>Gênero</span>
+                <span>GÊNERO</span>
                 <p>{serie.genre || 'Literatura'}</p>
               </div>
             </div>
 
-            <div className={styles.tagsContainer}>
-              {tags.map((tag) => (
-                <span key={tag} className={styles.tag}>
-                  <Tag size={12} /> {tag}
+            <div className={styles.readingCard}>
+              <div className={styles.readingHeader}>
+                <span className={styles.readingLabel}>SUA LEITURA</span>
+                <span className={styles.readingStats}>{stats}</span>
+              </div>
+
+              <div className={styles.progressTrack}>
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${progressPercent}%` }}
+                />
+
+                {visitedMarkers.map((marker, i) => (
+                  <span
+                    key={`${marker.percent}-${i}`}
+                    className={styles.visitedMarker}
+                    style={{ left: `${Math.min(98, Math.max(2, marker.percent))}%` }}
+                    title={`Página visitada: ${marker.label}`}
+                  />
+                ))}
+
+                {progressPercent > 0 && (
+                  <span
+                    className={styles.currentThumb}
+                    style={{ left: `${progressPercent}%` }}
+                    title={`Sua leitura: ${stats}`}
+                  />
+                )}
+              </div>
+
+              <div className={styles.progressLegend}>
+                <span className={styles.legendItem}>
+                  <i className={styles.dotSolid} />
+                  Leitura · {progressPercent}%
                 </span>
-              ))}
+                {visitedMarkers.map((marker, i) => (
+                  <span key={`${marker.percent}-${i}`} className={styles.legendItem}>
+                    <i className={styles.dotHollow} />
+                    Visitada · {marker.label}
+                  </span>
+                ))}
+              </div>
             </div>
 
             <div className={styles.actionsContainer}>
               <button
+                type="button"
                 className={styles.readButton}
                 onClick={(e) => OpenLastChapter(e, serie.id)}
               >
-                <BookOpen size={20} />
-                {currentPage > 0 ? 'Continuar Leitura' : 'Começar a Ler'}
+                {label}
               </button>
 
               <div className={styles.secondaryActions}>
-                <Favorite serie={serie} />
-                <CollectionButton serie={serie} />
-                <DownloadButton />
-                <Rating serie={serie} />
+                <div className={styles.iconActionWrapper} title="Adicionar à coleção">
+                  <CollectionButton serie={serie} />
+                </div>
+                <div className={styles.iconActionWrapper} title="Baixar arquivo">
+                  <DownloadButton />
+                </div>
+                <div className={styles.ratingWrapper}>
+                  <Rating serie={serie} />
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Lista de Arquivos (Útil se o livro tiver múltiplos volumes) */}
-        <section className={styles.filesSection}>
-          <div className={styles.sectionHeader}>
-            <LibraryBig size={24} />
-            <h3>Arquivos do Livro</h3>
-          </div>
-
-          <div className={styles.filesList}>
-            {chapters.map((chapter) => (
-              <div key={chapter.id} className={styles.fileItem}>
-                <div className={styles.fileInfo}>
-                  <h4>{chapter.name}</h4>
-                  <span className={styles.fileDate}>
-                    Adicionado em {new Date(chapter.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-                <Link
-                  to={`/book/${encodeURIComponent(serie.name)}/${serie.id}/${encodeURIComponent(chapter.name)}/${chapter.id}/${chapter.page?.lastPageRead || 0}/${chapter.isRead}`}
-                  className={styles.openFileBtn}
+        {chapters.length > 0 && (
+          <section className={styles.compilationSection}>
+            <div className={styles.sectionTopRow}>
+              <h3>Nesta série</h3>
+              <div className={styles.carouselControls}>
+                <button
+                  type="button"
+                  onClick={() => handleScrollCarousel('left')}
+                  aria-label="Anterior"
                 >
-                  Abrir
-                </Link>
+                  <ChevronLeft size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleScrollCarousel('right')}
+                  aria-label="Próximo"
+                >
+                  <ChevronRight size={16} />
+                </button>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
+
+            <div className={styles.compilationGrid} ref={carouselRef}>
+              {compiledBooks.map((item) => (
+                <article
+                  key={item.id}
+                  className={`${styles.compiledCard} ${
+                    item.isCurrent ? styles.compiledCardActive : ''
+                  }`}
+                >
+                  <div className={styles.compiledCover}>
+                    {item.coverImage ? (
+                      <img src={item.coverImage} alt={item.name} />
+                    ) : (
+                      <div className={styles.coverFallback}>
+                        <span>{item.name}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* <div className={styles.compiledInfo}>
+                    <h4>{item.name}</h4>
+
+                    {typeof item.progress === 'number' && item.progress > 0 && (
+                      <div className={styles.miniProgressBar}>
+                        <div style={{ width: `${item.progress}%` }} />
+                      </div>
+                    )}
+
+                    <span className={styles.compiledStatus}>
+                      {item.progress && item.progress > 0
+                        ? `${item.status} · ${item.progress}%`
+                        : item.status}
+                    </span>
+                  </div> */}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );
