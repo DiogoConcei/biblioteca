@@ -17,13 +17,13 @@ import {
   Literatures,
   SuggestedCover,
 } from './types/electron-auxiliar.interfaces.ts';
+import { TieIn, ComicTieIn } from '@shared/types/tieIn.interfaces.ts';
 import {
-  MarkReadResult,
   LastReadResult,
+  MarkReadResult,
   SerieHistoryEntry,
-} from './types/history.interfaces.ts';
+} from '@shared/types/history.interfaces.ts';
 import { MediaContent } from './types/media.interfaces.ts';
-import { ComicTieIn, TieIn } from './types/tieIn.interfaces.ts';
 import {
   ProcessedUploadResult,
   ChapterUploadPayload,
@@ -100,6 +100,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
       chapterData: ChapterUploadPayload,
     ): Promise<APIResponse<ProcessedChapterResult>> =>
       ipcRenderer.invoke('chapter:upload-chapter', chapterData),
+    listBooks: (sourcePath: string) =>
+      ipcRenderer.invoke('upload:list-books', sourcePath),
     suggestCovers: (
       oldPath: string,
       type: LiteratureForm,

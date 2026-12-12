@@ -9,7 +9,7 @@ import TieInManager from '../services/content/TieInManager.ts';
 import { SerieInCollection } from '../../src/shared/types/collections.interfaces.ts';
 import { SerieEditForm } from '../../src/shared/types/series.interfaces.ts';
 
-import { TieIn, ComicTieIn } from '../types/tieIn.interfaces.ts';
+import { TieIn } from '@shared/types/tieIn.interfaces.ts';
 import { APIResponse, Literatures } from '../types/electron-auxiliar.interfaces.ts';
 
 export default function seriesHandlers(ipcMain: IpcMain) {
@@ -240,7 +240,14 @@ export default function seriesHandlers(ipcMain: IpcMain) {
         data.backgroundGallery,
       );
 
-      const preparedData: SerieEditForm = { ...data, coverImage, backgroundImage };
+      const preparedData: SerieEditForm = {
+        ...oldData,
+        ...data,
+        readingData: { ...oldData.readingData, ...data.readingData },
+        metadata: { ...oldData.metadata, ...data.metadata },
+        coverImage,
+        backgroundImage,
+      };
 
       const finalPath = await storageManager.persistSerie(oldData, preparedData);
 

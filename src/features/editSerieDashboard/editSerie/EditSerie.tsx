@@ -19,7 +19,16 @@ import Rating from '@/shared/components/Rating/Rating';
 import { APIResponse } from '../../../../electron/types/electron-auxiliar.interfaces';
 import { useState, useEffect } from 'react';
 import useImage from '@/shared/hooks/useImage';
-import { Eye, EyeOff, Trash2, Undo2, Pencil, Search } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  Trash2,
+  Undo2,
+  Pencil,
+  Search,
+  ArrowUp,
+  ArrowDown,
+} from 'lucide-react';
 import Segmented from '../components/Segmented/Segmented';
 import TextInput from '@/shared/components/TextInput/TextInput';
 import ErrorScreen from '@/shared/components/ErrorScreen/ErrorScreen';
@@ -69,7 +78,7 @@ export default function EditSerie() {
           archivesPath: serie.archivesPath,
           chaptersPath: serie.chaptersPath,
           dataPath: serie.dataPath,
-          chapters: chapters || [],
+          chapters: [...(chapters ?? [])].sort((a, b) => a.order - b.order),
           totalChapters: serie.totalChapters,
           chaptersRead: serie.chaptersRead,
           literatureForm: serie.literatureForm as LiteratureForm,
@@ -103,7 +112,8 @@ export default function EditSerie() {
       : undefined,
   });
 
-  const { fields } = useFieldArray({ control, name: 'chapters', keyName: 'key' });
+  const { fields, move } = useFieldArray({ control, name: 'chapters', keyName: 'key' });
+
   const [removed, setRemoved] = useState<Set<ChapterId>>(new Set());
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<{ id: ChapterId; original: string } | null>(
@@ -156,7 +166,14 @@ export default function EditSerie() {
     );
 
   const onSubmit: SubmitHandler<SerieEditForm> = async (data) => {
-    const kept = data.chapters.filter((c) => !removed.has(c.id));
+    const kept = data.chapters
+      .filter((c) => !removed.has(c.id))
+      .map((c, i) => ({
+        ...c,
+        order: i + 1,
+        chapterNumber: { label: String(i + 1), value: i + 1 },
+      }));
+
     const last = [...kept].reverse().find((c) => c.isRead);
 
     const editedSerie: SerieEditForm = {
@@ -167,7 +184,7 @@ export default function EditSerie() {
         ...data.readingData,
         lastChapterId: last ? last.id : data.readingData.lastChapterId,
       },
-      totalChapters: chapters.length,
+      totalChapters: kept.length,
     };
 
     setLoading(true);
@@ -193,7 +210,7 @@ export default function EditSerie() {
         <aside className={styles.sidebar}>
           <ImageGallery control={control} name="coverImage" />
           <div className={styles.actionButtons}>
-            <Favorite serie={serie} />
+            <Favorite isFavorite={serie.metadata.isFavorite} />
             <Rating serie={serie} />
             <CollectionButton serie={serie} />
           </div>
@@ -399,6 +416,25 @@ export default function EditSerie() {
                           </button>
                         ) : (
                           <>
+                            <button
+                              type="button"
+                              onClick={() => move(index, index - 1)}
+                              disabled={index === 0 || query.trim() !== ''}
+                              aria-label="Subir capítulo"
+                            >
+                              <ArrowUp size={18} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => move(index, index + 1)}
+                              disabled={
+                                index === fields.length - 1 || query.trim() !== ''
+                              }
+                              aria-label="Descer capítulo"
+                            >
+                              <ArrowDown size={18} />
+                            </button>
+
                             <button
                               type="button"
                               onClick={() =>

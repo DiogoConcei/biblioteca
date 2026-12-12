@@ -4,8 +4,8 @@ import fse from 'fs-extra';
 import FileManager from '../FileManager';
 import ImageManager from '../processing/ImageManager';
 import storageManager from '../StorageManager';
-import { ComicTieIn, TieIn } from '../../types/tieIn.interfaces';
-import { ComicEdition } from '../../types/comic.interfaces';
+import { ComicEdition } from '@shared/types/comic.interfaces';
+import { TieIn, ComicTieIn } from '@shared/types/tieIn.interfaces';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
   ReadingStatus,

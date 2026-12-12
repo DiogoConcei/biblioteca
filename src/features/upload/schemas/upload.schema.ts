@@ -28,6 +28,7 @@ const serieSchema = z.object({
   createdAt: z.string().min(1),
   deletedAt: z.string(),
   description: z.string().optional(),
+  chapterOrder: z.array(z.string()).optional(),
 });
 
 export const uploadSchema = z.object({ series: z.array(serieSchema).min(1) });

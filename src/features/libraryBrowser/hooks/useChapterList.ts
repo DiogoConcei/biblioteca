@@ -5,7 +5,10 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { readPercent, getNewChapterIds } from '../utils/chapter-utils';
 import usePagination from '@/shared/hooks/usePagination';
 
-export default function useChapterList(chapters: LiteratureChapter[]) {
+export default function useChapterList(
+  chapters: LiteratureChapter[],
+  pageSize = PAGE_SIZE,
+) {
   const jumpedToNext = useRef(false);
   const [ascending, setAscending] = useState(true);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
@@ -37,14 +40,14 @@ export default function useChapterList(chapters: LiteratureChapter[]) {
   }, [sorted, filter]);
 
   const { handlePage, pageNumbers, totalPages, currentItems, currentPage } =
-    usePagination(visible, PAGE_SIZE);
+    usePagination(visible, pageSize);
 
   useEffect(() => {
     if (jumpedToNext.current || visible.length === 0) return;
     jumpedToNext.current = true;
 
     const index = visible.findIndex((c) => c.id === nextId);
-    if (index >= 0) handlePage(Math.floor(index / PAGE_SIZE) + 1);
+    if (index >= 0) handlePage(Math.floor(index / pageSize) + 1);
   }, [visible, nextId, handlePage]);
 
   useEffect(() => {
@@ -59,13 +62,13 @@ export default function useChapterList(chapters: LiteratureChapter[]) {
     }
 
     setPendingJump(null);
-  }, [pendingJump, filter, visible, handlePage]);
+  }, [pendingJump, filter, visible, handlePage, pageSize]);
 
   useEffect(() => {
     if (highlightedId === null) return;
     const timer = setTimeout(() => setHighlightedId(null), 2000);
     return () => clearTimeout(timer);
-  }, [highlightedId]);
+  }, [highlightedId, pageSize]);
 
   const toggleOrder = (): void => {
     setAscending((prev) => !prev);

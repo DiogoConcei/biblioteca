@@ -145,6 +145,8 @@ export default abstract class GraphSerie<
     return {
       ...this.mountEmptyChapter(serieName, fileName),
       id,
+      order: id,
+      chapterNumber: { label: String(id), value: id },
       sanitizedName: this.fileManager.sanitizeFilename(fileName),
       chapterPath: this.fileManager.buildChapterDir(chaptersPath, fileName),
       archivesPath: archivePath,
@@ -243,8 +245,10 @@ export default abstract class GraphSerie<
     );
     const idMap = new Map(merged.map((c, i) => [c.id, i + 1]));
     merged.forEach((c, i) => {
-      c.id = i + 1;
-      c.order = i + 1;
+      const position = i + 1;
+      c.id = position;
+      c.order = position;
+      c.chapterNumber = { label: String(position), value: position };
     });
     serie.readingData.lastChapterId =
       idMap.get(serie.readingData.lastChapterId) ?? serie.readingData.lastChapterId;

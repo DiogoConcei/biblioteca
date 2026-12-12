@@ -2,13 +2,10 @@ import fse from 'fs-extra';
 import path from 'path';
 
 import { SerieData, SerieEditForm } from '../../src/shared/types/series.interfaces';
-import { TieIn } from '../types/tieIn.interfaces';
+import { TieIn } from '@shared/types/tieIn.interfaces';
 import { ProcessedUploadResult, ChapterData } from '../types/upload.interfaces';
 import { graphSerie, viewData } from '@shared/types/serie-model.interfaces';
-import {
-  LiteratureChapter,
-  Literatures,
-} from '../types/electron-auxiliar.interfaces';
+import { LiteratureChapter, Literatures } from '../types/electron-auxiliar.interfaces';
 import AtomicJsonStore from '../services/AtomicJsonStore';
 import FileManager from './FileManager';
 import LibrarySystem from './abstract/LibrarySystem';
@@ -189,18 +186,15 @@ export class StorageManager extends LibrarySystem {
       const nameChanged = oldData.name !== updated.name;
       const newPath = nameChanged ? path.join(dir, `${updated.name}.json`) : oldPath;
 
-      if (nameChanged) {
-        await this.fileManager.relocateSerieDirectories(oldData, updated);
+      await this.writer.write(newPath, updated);
 
-        if (await fse.pathExists(oldPath)) {
-          await fse.remove(oldPath);
-        }
+      if (oldPath.toLowerCase() !== newPath.toLowerCase()) {
+        await fse.remove(oldPath);
       }
 
       this.removeFromCache(oldData as graphSerie);
       updated.dataPath = newPath;
 
-      await this.writer.write(newPath, updated);
       this.updateCache(updated);
 
       return newPath;

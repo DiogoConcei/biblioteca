@@ -8,7 +8,11 @@ import styles from './DownloadButton.module.scss';
 
 const BASE_OPTIONS = [1, 5, 10, 20, 25];
 
-export default function DownloadButton() {
+interface DownloadButtonProps {
+  type?: 'header';
+}
+
+export default function DownloadButton({ type }: DownloadButtonProps) {
   const chapters = useSerieStore((state) => state.chapters);
   const { downloadMultipleChapters } = useDownload();
 
@@ -55,7 +59,7 @@ export default function DownloadButton() {
     <div className={styles.wrapper} ref={containerRef}>
       <button
         type="button"
-        className={styles.download}
+        className={type === 'header' ? styles.actionBtnHeader : styles.download}
         onClick={() => setIsOpen((open) => !open)}
         disabled={remaining === 0 || isDownloading}
         aria-haspopup="menu"

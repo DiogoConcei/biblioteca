@@ -9,8 +9,8 @@ import ArchiveManager from '../processing/ArchiveManager.ts';
 import TieInManager from './TieInManager.ts';
 import { SerieForm } from '../../../src/shared/types/series.interfaces.ts';
 
-import { Comic, ComicEdition } from '../../types/comic.interfaces.ts';
-import { ComicTieIn } from '../../types/tieIn.interfaces.ts';
+import { Comic, ComicEdition } from '@shared/types/comic.interfaces.ts';
+import { ComicTieIn } from '@shared/types/tieIn.interfaces.ts';
 import GraphSerie from '../abstract/GraphSerie.ts';
 import { ComicCoverRegenerationProgress } from '../../types/electron-auxiliar.interfaces.ts';
 
@@ -40,7 +40,7 @@ export default class ComicManager extends GraphSerie<Comic, ComicEdition> {
             serieName,
             chaptersPath,
             comicPath,
-            idx,
+            idx + 1,
           ) as Promise<ComicEdition>,
       ),
     );

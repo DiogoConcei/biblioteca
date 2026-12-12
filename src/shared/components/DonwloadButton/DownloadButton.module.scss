@@ -46,11 +46,14 @@
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.6;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: 3px 3px 0px $card-ink;
+    background-color: rgba($gunmetal, 0.78);
+    border-color: $card-ink;
   }
 
-  // menu aberto: mantém o estado de destaque
   &[aria-expanded='true'] {
     background: $surface-strong;
     border-color: rgba($pacific-cyan, 0.7);
@@ -96,5 +99,59 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+.actionBtnHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-2 $spacing-4;
+  height: 42px;
+  background-color: rgba($gunmetal, 0.78);
+  color: $snow;
+  border: 2.5px solid $card-ink;
+  border-radius: $radius-md;
+  font-family: 'Barlow', sans-serif;
+  font-size: $font-sm;
+  font-weight: 700;
+  box-shadow: 3px 3px 0px $card-ink;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    background-color: $weak-gunmental;
+    border-color: rgba($snow, 0.25);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0px $card-ink;
+  }
+
+  &:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px $card-ink;
+  }
+
+  &.primaryPurple {
+    background-color: $amethyst;
+    color: $snow;
+
+    &:hover {
+      background-color: $weak-amethyst;
+    }
+  }
+
+  &.activeFavorite {
+    background-color: $indian-red;
+    color: $snow;
+
+    &:hover {
+      background-color: $weak-indian-red;
+    }
   }
 }

@@ -1,10 +1,7 @@
 import { IpcMain } from 'electron';
 
 import { LiteratureForm } from '@shared/types/literature.interfaces';
-import {
-  SerieData,
-  SerieForm,
-} from '../../src/shared/types/series.interfaces.ts';
+import { SerieData, SerieForm } from '../../src/shared/types/series.interfaces.ts';
 import { APIResponse, LiteratureChapter } from '../types/electron-auxiliar.interfaces.ts';
 import {
   ChapterUploadPayload,
@@ -167,4 +164,10 @@ export default function uploadHandlers(ipcMain: IpcMain) {
       return { success: false, error: (err as Error).message };
     }
   });
+
+  ipcMain.handle(
+    'upload:list-books',
+    (_event, sourcePath: string): Promise<string[]> =>
+      bookManager.listBookFileNames(sourcePath),
+  );
 }

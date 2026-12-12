@@ -1,131 +1,106 @@
+import { useEffect, useState } from 'react';
 import {
-  Play,
-  Heart,
-  Download,
-  Check,
-  Loader2,
   ArrowDown,
-  EyeOff,
-  Eye,
-  Plus,
-  Star,
   ArrowUpDown,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  EyeOff,
+  Heart,
+  Loader2,
+  Play,
+  Plus,
   Search,
 } from 'lucide-react';
-import { useParams } from 'react-router-dom';
-import { useState } from 'react';
 
-import { Comic, ComicEdition } from '@shared/types/comic.interfaces';
-import useSerieStore from '@/shared/store/useSerieStore';
-import UploadPopUp from '../../components/UploadPopUp/UploadPopUp';
+import { progressPercent } from '../../constants/list-layout';
+import { FILTERS } from '../../constants/chapterConstants';
+
+import useImage from '@/shared/hooks/useImage';
 import useAction from '@/shared/hooks/useAction';
-import useSerie from '@/shared/hooks/useSerie';
+import useChapterList from '../../hooks/useChapterList';
+import useSerieStore, { StoreSerie } from '@/shared/store/useSerieStore';
+import useDownload from '@/shared/hooks/useDownload';
+import useCollection from '@/shared/hooks/useCollection';
+
+import Rating from '@/shared/components/Rating/Rating';
+import CollectionsView from '@/shared/components/CollectionsView/CollectionsView';
+import DownloadButton from '@/shared/components/DonwloadButton/DownloadButton';
+
 import styles from './GalleryLayout.module.scss';
+import { ComicTieIn, TieIn } from '@shared/types/tieIn.interfaces';
+import UploadPopUp from '../../components/UploadPopUp/UploadPopUp';
 
-type FilterTab = 'all' | 'unread' | 'read' | 'downloaded';
+export default function GalleryLayout({ serie }: { serie: StoreSerie }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const chapters = useSerieStore((state) => state.chapters);
 
-export default function GalleryLayout() {
-  const { comic_name: rawSerieName } = useParams<{ comic_name: string }>();
-  const serie_name = decodeURIComponent(rawSerieName ?? '');
-  useSerie(serie_name, 'Quadrinho');
+  const { ensureDownloaded, downloadIndividual } = useDownload();
+  const { previewSrc: bgSrc, loadExistingImage } = useImage();
+  const { openChapter, OpenLastChapter, favoriteSerie, markAsRead, openTieIn } =
+    useAction();
+  const { collections } = useCollection();
+  const { list, filters, jump, progress, pagination } = useChapterList(chapters);
 
-  const serie = useSerieStore((state) => state.serie) as Comic;
-  const chapters = useSerieStore((state) => state.chapters) as ComicEdition[];
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  useEffect(() => {
+    loadExistingImage(serie.backgroundImage ?? '');
+  }, [serie.backgroundImage, loadExistingImage]);
 
-  const { openChapter, openTieIn } = useAction();
-
-  const handleContinueReading = (e: React.MouseEvent) => {
-    if (!chapters.length) return;
-    const targetId =
-      serie?.readingData?.lastOpenedChapterId || serie?.readingData?.lastChapterId;
-
-    const targetChapter =
-      chapters.find((ch) => ch.id === targetId) ||
-      chapters.find((ch) => !ch.isRead) ||
-      chapters[0];
-
-    if (targetChapter) {
-      openChapter(e, targetChapter);
-    }
-  };
-
-  const compiledTieIns =
-    serie?.childSeries?.filter((tieIn) => tieIn.compiledComic === true) ?? [];
-  const currentRating = serie?.metadata?.rating ?? 0;
+  useEffect(() => {
+    document
+      .querySelector('[data-highlight="true"]')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [list.highlightedId]);
 
   const totalChapters = chapters.length;
   const readCount = chapters.filter((ch) => ch.isRead).length;
-  const progressPercent =
-    totalChapters > 0 ? Math.round((readCount / totalChapters) * 100) : 0;
-
-  const filterOptions: { key: FilterTab; label: string }[] = [
-    { key: 'all', label: 'Todos' },
-    { key: 'unread', label: 'Não lidos' },
-    { key: 'read', label: 'Lidos' },
-    { key: 'downloaded', label: 'Baixados' },
-  ];
+  const percent = progressPercent(readCount, totalChapters);
+  const compiledTieIns =
+    serie.childSeries.filter((tieIn: ComicTieIn) => tieIn.compiledComic === true) ?? [];
 
   return (
     <div className={styles.pageContainer}>
-      {/* --- Fundo: se houver backgroundImage, exibe ela; senão, exibe os pontilhados --- */}
-      {serie?.backgroundImage ? (
+      {bgSrc ? (
         <div
           className={styles.backdropLayer}
-          style={{ backgroundImage: `url('${serie.backgroundImage}')` }}
+          style={{ backgroundImage: `url('${bgSrc}')` }}
           aria-hidden="true"
         />
       ) : (
         <div className={styles.halftoneOverlay} aria-hidden="true" />
-      )}{' '}
-      <div className={styles.galleryWrapper}>
-        {/* --- Cabeçalho da Série --- */}
-        <header className={styles.heroHeader}>
-          <h1 className={styles.serieTitle}>{serie.name || serie_name}</h1>
+      )}
 
-          {/* Linha 1: Barra de Progresso expandida + Rating separados com folga */}
+      <div className={styles.galleryWrapper}>
+        <header className={styles.heroHeader}>
+          <h1 className={styles.serieTitle}>{serie.name}</h1>
+
           <div className={styles.statusRow}>
             <div className={styles.progressSection}>
               <span className={styles.progressText}>
                 {readCount} de {totalChapters} {totalChapters === 1 ? 'lida' : 'lidas'}
               </span>
               <div className={styles.progressTrack}>
-                <div
-                  className={styles.progressFill}
-                  style={{ width: `${progressPercent}%` }}
-                />
+                <div className={styles.progressFill} style={{ width: `${percent}%` }} />
               </div>
-              <span className={styles.progressPercent}>{progressPercent}%</span>
+              <span className={styles.progressPercent}>{percent}%</span>
             </div>
 
             <div className={styles.ratingBox} aria-label="Avaliação da série">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  className={`${styles.starBtn} ${
-                    star <= currentRating ? styles.starFilled : ''
-                  }`}
-                  title={`Avaliar com ${star} ${star === 1 ? 'estrela' : 'estrelas'}`}
-                >
-                  <Star
-                    size={17}
-                    fill={star <= currentRating ? 'currentColor' : 'none'}
-                    strokeWidth={2.2}
-                  />
-                </button>
-              ))}
+              <Rating serie={serie} />
             </div>
           </div>
 
-          {/* Linha 2: Botões Principais de Ação */}
           <div className={styles.headerActions}>
             <button
               type="button"
               className={`${styles.actionBtnHeader} ${styles.primaryPurple}`}
-              onClick={handleContinueReading}
+              onClick={(e) => {
+                e.stopPropagation();
+                OpenLastChapter(e, serie.id);
+              }}
             >
               <Play size={16} fill="currentColor" />
               <span>Continuar lendo</span>
@@ -133,39 +108,43 @@ export default function GalleryLayout() {
 
             <button
               type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                favoriteSerie(serie.metadata.isFavorite);
+              }}
               className={`${styles.actionBtnHeader} ${
-                serie?.metadata?.isFavorite ? styles.activeFavorite : ''
+                serie.metadata.isFavorite ? styles.activeFavorite : ''
               }`}
             >
               <Heart
                 size={16}
-                fill={serie?.metadata?.isFavorite ? 'currentColor' : 'none'}
+                fill={serie.metadata.isFavorite ? 'currentColor' : 'none'}
               />
-              <span>Favoritar</span>
             </button>
 
-            <button type="button" className={styles.actionBtnHeader}>
+            <button
+              type="button"
+              className={styles.actionBtnHeader}
+              onClick={() => setIsOpen(true)}
+            >
               <Plus size={16} strokeWidth={2.5} />
               <span>Coleção</span>
             </button>
 
-            <button type="button" className={styles.actionBtnHeader}>
-              <Download size={16} strokeWidth={2.5} />
-              <span>Baixar todas</span>
-            </button>
+            <DownloadButton type="header" />
           </div>
 
-          {/* Linha 3: Filtros + Sort à esquerda | Busca no canto direito */}
           <div className={styles.filterToolbar}>
             <div className={styles.filterGroup}>
-              {filterOptions.map((item) => (
+              {FILTERS.map((item) => (
                 <button
-                  key={item.key}
+                  key={item.id}
                   type="button"
                   className={`${styles.filterPill} ${
-                    activeFilter === item.key ? styles.activeFilter : ''
+                    filters.filter === item.id ? styles.activeFilter : ''
                   }`}
-                  onClick={() => setActiveFilter(item.key)}
+                  aria-pressed={filters.filter === item.id}
+                  onClick={() => filters.changeFilter(item.id)}
                 >
                   {item.label}
                 </button>
@@ -174,35 +153,43 @@ export default function GalleryLayout() {
               <button
                 type="button"
                 className={styles.sortBtn}
-                title="Ordenar edições"
-                onClick={() => {
-                  // Sua lógica de sort aqui
-                }}
+                title={
+                  filters.ascending ? 'Mais recentes primeiro' : 'Mais antigos primeiro'
+                }
+                onClick={filters.toggleOrder}
               >
                 <ArrowUpDown size={17} strokeWidth={2.5} />
               </button>
             </div>
 
-            <div className={styles.searchBox}>
+            <form className={styles.searchBox} onSubmit={jump.submitJump}>
               <Search size={17} className={styles.searchIcon} />
               <input
                 type="text"
+                inputMode="decimal"
                 className={styles.searchInput}
-                placeholder="Buscar edição pelo nome..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Ir para a edição…"
+                aria-label="Ir para a edição"
+                aria-invalid={jump.jumpError}
+                value={jump.jumpValue}
+                onChange={(e) => {
+                  jump.onJumpChange(e.target.value);
+                }}
               />
-            </div>
+            </form>
           </div>
         </header>
 
-        {/* --- Grade da Série Principal + Botão de Adicionar --- */}
         <section className={styles.comicGrid}>
-          {chapters.map((edition, idx) => (
+          {list.currentItems.map((edition) => (
             <article
-              key={edition.id ?? idx}
+              key={edition.id}
               className={`${styles.comicCard} ${edition.isRead ? styles.read : ''}`}
-              onClick={(e) => openChapter(e, edition)}
+              data-highlight={edition.id === list.highlightedId}
+              onClick={async (e) => {
+                e.stopPropagation();
+                if (await ensureDownloaded(edition)) openChapter(e, edition);
+              }}
             >
               <div className={styles.coverContainer}>
                 {(edition.isDownloaded === 'downloaded' ||
@@ -240,10 +227,7 @@ export default function GalleryLayout() {
                     className={`${styles.actionBtn} ${
                       edition.isDownloaded === 'downloaded' ? styles.activeDownload : ''
                     }`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      // Ação de download
-                    }}
+                    onClick={(e) => downloadIndividual(e, edition)}
                     title={
                       edition.isDownloaded === 'downloaded' ? 'Baixado' : 'Baixar edição'
                     }
@@ -264,7 +248,7 @@ export default function GalleryLayout() {
                     }`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      // Ação de marcar como lido/não lido
+                      markAsRead(e, edition);
                     }}
                     title={edition.isRead ? 'Marcar como não lido' : 'Marcar como lido'}
                   >
@@ -276,17 +260,15 @@ export default function GalleryLayout() {
                   </button>
                 </div>
               </div>
-
               <p className={styles.title} title={edition.name}>
                 {edition.name}
               </p>
             </article>
           ))}
 
-          {/* Botão de Upload no final da série principal */}
           <div
             className={styles.addComicButton}
-            onClick={() => setIsOpen(true)}
+            onClick={() => setIsUploadOpen(true)}
             role="button"
             tabIndex={0}
           >
@@ -294,13 +276,48 @@ export default function GalleryLayout() {
           </div>
         </section>
 
-        {/* --- Seção Separada de Séries Relacionadas / Tie-ins --- */}
+        {pagination.totalPages > 1 && (
+          <nav className={styles.pagination} aria-label="Paginação">
+            <button
+              type="button"
+              className={styles.pageBtn}
+              onClick={() => pagination.handlePage(pagination.currentPage - 1)}
+              disabled={pagination.currentPage === 1}
+              aria-label="Página anterior"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            {pagination.pageNumbers.map((page) => (
+              <button
+                key={page}
+                type="button"
+                className={`${styles.pageBtn} ${page === pagination.currentPage ? styles.pageActive : ''}`}
+                onClick={() => pagination.handlePage(page)}
+                aria-current={page === pagination.currentPage ? 'page' : undefined}
+              >
+                {page}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              className={styles.pageBtn}
+              onClick={() => pagination.handlePage(pagination.currentPage + 1)}
+              disabled={pagination.currentPage === pagination.totalPages}
+              aria-label="Próxima página"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </nav>
+        )}
+
         {compiledTieIns.length > 0 && (
           <section className={styles.relatedSection}>
             <h2 className={styles.relatedSectionTitle}>Tie-ins</h2>
 
             <div className={styles.relatedGrid}>
-              {compiledTieIns.map((tieIn) => (
+              {compiledTieIns.map((tieIn: ComicTieIn) => (
                 <article
                   key={tieIn.id}
                   className={styles.relatedCard}
@@ -326,7 +343,15 @@ export default function GalleryLayout() {
           </section>
         )}
 
-        <UploadPopUp isOpen={isOpen} setIsOpen={setIsOpen} literatureForm="Quadrinho" />
+        <UploadPopUp
+          isOpen={isUploadOpen}
+          setIsOpen={setIsUploadOpen}
+          literatureForm="Quadrinho"
+        />
+
+        {isOpen && (
+          <CollectionsView collections={collections} onClose={() => setIsOpen(false)} />
+        )}
       </div>
     </div>
   );

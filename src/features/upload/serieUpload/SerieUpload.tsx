@@ -23,6 +23,7 @@ import MetadataViewer from '@/features/upload/components/MetadataViewer/Metadata
 import { ScrapedMetadata } from '@/shared/types/collections.interfaces';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { Globe } from 'lucide-react';
+import ChapterOrderField from '../components/ChapterOrderField/ChapterOrderField';
 
 export default function SerieUpload() {
   const navigate = useNavigate();
@@ -133,6 +134,20 @@ export default function SerieUpload() {
               register={register(`${prefix}.literatureForm`)}
               error={serieErrors?.literatureForm}
             />
+
+            {literatureForm === LiteratureForm.BOOK && (
+              <Controller
+                control={control}
+                name={`${prefix}.chapterOrder`}
+                render={({ field }) => (
+                  <ChapterOrderField
+                    sourcePath={fields[currentIndex].oldPath}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            )}
 
             <textarea
               {...register(`${prefix}.description`)}

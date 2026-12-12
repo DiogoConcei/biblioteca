@@ -4,7 +4,7 @@ import FileManager from '../FileManager';
 import CollectionManager from './CollectionManager';
 import ImageManager from '../processing/ImageManager';
 import storageManager from '../StorageManager';
-import { Manga, MangaChapter } from '../../types/manga.interfaces';
+import { Manga, MangaChapter } from '@shared/types/manga.interfaces';
 import { SerieForm } from '../../../src/shared/types/series.interfaces';
 import GraphSerie from '../abstract/GraphSerie';
 import PdfManager from '../processing/PdfManager';
@@ -150,7 +150,7 @@ export default class MangaManager extends GraphSerie<Manga, MangaChapter> {
             serieName,
             chaptersPath,
             mangaPath,
-            idx,
+            idx + 1,
           ) as Promise<MangaChapter>,
       ),
     );

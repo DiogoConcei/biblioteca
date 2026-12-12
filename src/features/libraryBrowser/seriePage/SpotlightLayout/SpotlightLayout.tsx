@@ -1,4 +1,3 @@
-import { Book, BookChapter } from '@shared/types/book.interfaces';
 import { AnnotationItem } from '../../types/spotligth-interfaces';
 
 import Rating from '@/shared/components/Rating/Rating';
@@ -6,7 +5,6 @@ import QuicklyCollections from '../../components/QuicklyCollections/QuicklyColle
 import Favorite from '@/shared/components/FavoriteButton/Favorite';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
 
 import {
   buildCompiledBooks,
@@ -19,20 +17,14 @@ import {
 
 import useAction from '@/shared/hooks/useAction';
 import useImage from '@/shared/hooks/useImage';
-import useSerie from '@/shared/hooks/useSerie';
-import useSerieStore from '@/shared/store/useSerieStore';
+import useSerieStore, { StoreSerie } from '@/shared/store/useSerieStore';
 
 import { ChevronLeft, ChevronRight, LibraryBig } from 'lucide-react';
 
 import styles from './SpotlightLayout.module.scss';
 
-export default function SpotlightLayout() {
-  const { book_name: rawSerieName } = useParams<{ book_name: string }>();
-  const serie_name = decodeURIComponent(rawSerieName ?? '');
-  useSerie(serie_name, 'Books');
-
-  const serie = useSerieStore((state) => state.serie) as Book;
-  const chapters = useSerieStore((state) => state.chapters) as BookChapter[];
+export default function SpotlightLayout({ serie }: { serie: StoreSerie }) {
+  const chapters = useSerieStore((state) => state.chapters);
 
   const { previewSrc, loadExistingImage } = useImage();
   const { openChapter } = useAction();
@@ -72,7 +64,7 @@ export default function SpotlightLayout() {
 
   const annotations: AnnotationItem[] =
     serie.comments?.length > 0
-      ? serie.comments.map((comment, index) => ({
+      ? serie.comments.map((comment: string[], index: number) => ({
           id: index,
           page: 1,
           type: 'note',

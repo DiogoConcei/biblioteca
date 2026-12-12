@@ -1,16 +1,11 @@
 @use '@/shared/styles/_variables.scss' as *;
 
-$card-ink: #0a0b0e;
-$ribbon-terracotta: #8f4739;
-$star-gold: #ffd600;
-
 @keyframes spin {
   100% {
     transform: rotate(360deg);
   }
 }
 
-/* --- Contêiner da Página, Fundo Desfocado e Retícula HQ --- */
 .pageContainer {
   position: relative;
   min-height: 100vh;
@@ -77,7 +72,6 @@ $star-gold: #ffd600;
   }
 }
 
-/* --- Cabeçalho da Série --- */
 .heroHeader {
   display: flex;
   flex-direction: column;
@@ -96,7 +90,6 @@ $star-gold: #ffd600;
   text-shadow: 3px 3px 0px $card-ink;
 }
 
-/* --- Linha 1: Barra de Progresso Expandida + Rating --- */
 .statusRow {
   display: flex;
   flex-wrap: wrap;
@@ -190,7 +183,6 @@ $star-gold: #ffd600;
   }
 }
 
-/* --- Linha 2: Botões Principais de Ação --- */
 .headerActions {
   display: flex;
   flex-wrap: wrap;
@@ -252,7 +244,6 @@ $star-gold: #ffd600;
   }
 }
 
-/* --- Linha 3: Barra de Filtros, Sort e Busca --- */
 .filterToolbar {
   display: flex;
   flex-wrap: wrap;
@@ -389,7 +380,6 @@ $star-gold: #ffd600;
   }
 }
 
-/* --- Grade da Série Principal --- */
 .comicGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
@@ -451,7 +441,6 @@ $star-gold: #ffd600;
   transition: transform 0.3s ease;
 }
 
-/* --- Badge Circular de Download (Canto Superior Esquerdo) --- */
 .downloadStatusBadge {
   position: absolute;
   top: 10px;
@@ -473,7 +462,6 @@ $star-gold: #ffd600;
   }
 }
 
-/* --- Faixa "LIDO" (Canto Superior Direito) --- */
 .ribbon {
   position: absolute;
   top: 14px;
@@ -494,7 +482,6 @@ $star-gold: #ffd600;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
-/* --- Overlay de Ações no Hover --- */
 .hoverActions {
   position: absolute;
   inset: auto 0 0 0;
@@ -558,7 +545,6 @@ $star-gold: #ffd600;
   }
 }
 
-/* --- Título da Edição abaixo da Capa --- */
 .title {
   margin: 0;
   padding-top: 2px;
@@ -575,7 +561,6 @@ $star-gold: #ffd600;
   animation: spin 1s linear infinite;
 }
 
-/* --- Card de Adicionar Nova Edição --- */
 .addComicButton {
   display: flex;
   flex-direction: column;
@@ -636,7 +621,6 @@ $star-gold: #ffd600;
   }
 }
 
-/* --- Seção de Séries Relacionadas (Tie-ins / Spin-offs) --- */
 .relatedSection {
   display: flex;
   flex-direction: column;
@@ -735,4 +719,36 @@ $star-gold: #ffd600;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.comicCard[data-highlight='true'] .coverContainer {
+  border-color: $weak-amethyst;
+  box-shadow: 0 0 0 3px $weak-amethyst;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $spacing-3;
+}
+
+.pageBtn {
+  @extend .sortBtn;
+  font-family: 'Barlow', sans-serif;
+  font-weight: 700;
+
+  &.pageActive {
+    background-color: $amethyst;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.searchBox:has(input[aria-invalid='true']) {
+  border-color: $indian-red;
 }

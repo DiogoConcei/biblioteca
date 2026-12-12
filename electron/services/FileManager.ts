@@ -732,4 +732,8 @@ export default class FileManager extends LibrarySystem {
 
     return { volume, chapter };
   }
+
+  public pathName(p: string): string {
+    return path.basename(p);
+  }
 }

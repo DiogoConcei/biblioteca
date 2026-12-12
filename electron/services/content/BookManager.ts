@@ -7,7 +7,7 @@ import CollectionManager from './CollectionManager';
 import GraphSerie from '../abstract/GraphSerie';
 import ImageManager from '../processing/ImageManager';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
-import { Book, BookChapter } from '../../types/book.interfaces';
+import { Book, BookChapter } from '@shared/types/book.interfaces';
 import { SerieForm } from '../../../src/shared/types/series.interfaces';
 import ArchiveManager from '../processing/ArchiveManager';
 import PdfManager from '../processing/PdfManager';
@@ -54,7 +54,14 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
   }
 
   async processSerieData(serie: SerieForm): Promise<Book> {
-    const files = await this.findBookFiles(serie.oldPath);
+    const found = await this.findBookFiles(serie.oldPath);
+    const rank = new Map(serie.chapterOrder?.map((name, i) => [name, i]));
+    const last = Number.MAX_SAFE_INTEGER;
+    const files = [...found].sort(
+      (a, b) =>
+        (rank.get(path.basename(a)) ?? last) - (rank.get(path.basename(b)) ?? last),
+    );
+
     const id = await this.consumeNextSerieId();
 
     const chapters = files.map((filePath, index) => {
@@ -80,7 +87,7 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
     chapter.isDownloaded = 'downloaded';
   }
 
-  private async findBookFiles(sourcePath: string): Promise<string[]> {
+  public async findBookFiles(sourcePath: string): Promise<string[]> {
     const stats = await fse.stat(sourcePath);
 
     const candidates = stats.isFile()
@@ -231,5 +238,10 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
     }
 
     return changed;
+  }
+
+  public async listBookFileNames(sourcePath: string): Promise<string[]> {
+    const files = await this.findBookFiles(sourcePath);
+    return files.map((file) => path.basename(file));
   }
 }
