@@ -3,11 +3,11 @@ import { ViewMode } from '@shared/types/serie-model.interfaces';
 import { ComponentType } from 'react';
 import ListLayout from '../seriePage/ListLayout/ListLayout';
 import SpotlightLayout from '../seriePage/SpotlightLayout/SpotlightLayout';
+import GalleryLayout from '../seriePage/GalleryLayout/GalleryLayout';
 
-// Isso é realmente uma constante
 export const LAYOUTS: Record<ViewMode, ComponentType<LayoutProps>> = {
   [ViewMode.LIST]: ListLayout,
-  [ViewMode.GALLERY]: ListLayout,
+  [ViewMode.GALLERY]: GalleryLayout,
   [ViewMode.SPOTLIGHT]: SpotlightLayout,
 };
 
