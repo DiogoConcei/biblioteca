@@ -136,7 +136,12 @@ export default class BookManager extends GraphSerie<Book, BookChapter> {
     return fallbackCover;
   }
 
-  private async generateBookCover(filePath: string, outputDir: string): Promise<string> {
+  public async listBookPaths(sourcePath: string): Promise<string[]> {
+    const names = await this.listBookFileNames(sourcePath);
+    return names.map((name) => path.join(sourcePath, name));
+  }
+
+  async generateBookCover(filePath: string, outputDir: string): Promise<string> {
     if (path.extname(filePath).toLowerCase() === '.epub') {
       const cover = await this.extractEpubCover(filePath, outputDir);
       if (cover) return cover;

@@ -27,7 +27,7 @@ export default function ChapterOrderField({ sourcePath, value = [], onChange }: 
 
   return (
     <>
-      <button type="button" onClick={open}>
+      <button type="button" onClick={open} className={styles.orderBtn}>
         Ordenar capítulos
       </button>
 

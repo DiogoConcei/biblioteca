@@ -9,7 +9,7 @@ import {
   HistoryFile,
   ReadEvent,
   SerieHistoryEntry,
-} from '../../types/history.interfaces';
+} from '@shared/types/history.interfaces';
 import { APIResponse } from '../../types/electron-auxiliar.interfaces';
 
 export default class HistoryManager extends LibrarySystem {

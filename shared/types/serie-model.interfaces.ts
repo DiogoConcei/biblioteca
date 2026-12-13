@@ -1,4 +1,8 @@
 import { LiteratureForm } from '@shared/types/literature.interfaces';
+import { Book, BookChapter } from '@shared/types/book.interfaces';
+import { Comic, ComicEdition } from '@shared/types/comic.interfaces';
+import { Manga, MangaChapter } from '@shared/types/manga.interfaces';
+import { TieIn } from '@shared/types/tieIn.interfaces';
 import {
   ReadingStatus,
   AutoBackupStatus,
@@ -127,3 +131,9 @@ export enum ViewMode {
   GALLERY = 'Gallery',
   SPOTLIGHT = 'Spotlight',
 }
+
+export type LiteratureChapter = ComicEdition | MangaChapter | BookChapter;
+
+export type Literatures = Manga | Comic | Book;
+
+export type ReadableSerie = Literatures | TieIn;

@@ -2,13 +2,13 @@ import FileSystem from './abstract/LibrarySystem';
 import storageManager from './StorageManager';
 import HistoryManager from './persistence/HistoryManager';
 import CollectionManager from './content/CollectionManager';
-import { graphSerie } from '@shared/types/serie-model.interfaces';
 import {
-  ReadableSerie,
-  LastReadCandidate,
-  Literatures,
+  graphSerie,
   LiteratureChapter,
-} from '../types/electron-auxiliar.interfaces';
+  Literatures,
+  ReadableSerie,
+} from '@shared/types/serie-model.interfaces';
+import { LastReadCandidate } from '../types/electron-auxiliar.interfaces';
 import FileManager from './FileManager';
 
 export default class UserManager extends FileSystem {

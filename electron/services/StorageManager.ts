@@ -4,8 +4,12 @@ import path from 'path';
 import { SerieData, SerieEditForm } from '../../src/shared/types/series.interfaces';
 import { TieIn } from '@shared/types/tieIn.interfaces';
 import { ProcessedUploadResult, ChapterData } from '../types/upload.interfaces';
-import { graphSerie, viewData } from '@shared/types/serie-model.interfaces';
-import { LiteratureChapter, Literatures } from '../types/electron-auxiliar.interfaces';
+import {
+  graphSerie,
+  LiteratureChapter,
+  Literatures,
+  viewData,
+} from '@shared/types/serie-model.interfaces';
 import AtomicJsonStore from '../services/AtomicJsonStore';
 import FileManager from './FileManager';
 import LibrarySystem from './abstract/LibrarySystem';

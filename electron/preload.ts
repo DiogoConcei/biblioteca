@@ -1,18 +1,17 @@
 import { ipcRenderer, contextBridge, webUtils } from 'electron';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
-import { ReadingState } from '@shared/types/serie-model.interfaces';
-import { viewData } from '@shared/types/serie-model.interfaces';
+import {
+  Literatures,
+  ReadingState,
+  viewData,
+} from '@shared/types/serie-model.interfaces';
 import {
   Collection,
   SerieInCollection,
   ScrapedMetadata,
 } from '../src/shared/types/collections.interfaces.ts';
 import { SerieEditForm, SerieForm } from '../src/shared/types/series.interfaces.ts';
-import {
-  APIResponse,
-  Literatures,
-  SuggestedCover,
-} from './types/electron-auxiliar.interfaces.ts';
+import { APIResponse, SuggestedCover } from './types/electron-auxiliar.interfaces.ts';
 import { TieIn, ComicTieIn } from '@shared/types/tieIn.interfaces.ts';
 import {
   LastReadResult,

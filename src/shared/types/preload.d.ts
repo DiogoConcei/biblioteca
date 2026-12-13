@@ -4,15 +4,14 @@ import { LiteratureForm } from '@shared/types/literature.interfaces';
 import {
   viewData,
   graphChapter,
+  Literatures,
   ReadingState,
 } from '@shared/types/serie-model.interfaces';
-import { ComicTieIn, TieIn } from 'electron/types/comic.interfaces';
+import { ComicTieIn, TieIn } from '@shared/types/tieIn.interfaces';
 import { DownloadTask, DownloadBatchResult } from 'electron/types/download.interfaces';
 import {
-  Literatures,
   APIResponse,
   LanStatus,
-  MarkReadResult,
 } from '../../electron/types/electron-auxiliar.interfaces';
 import { MediaContent } from '../../electron/types/media.interfaces';
 import {
@@ -21,7 +20,7 @@ import {
   ProcessedChapterResult,
 } from '../../features/upload/types/upload.interfaces';
 import { Collection, SerieInCollection, ScrapedMetadata } from './collections.interfaces';
-import { SerieHistoryEntry } from './history.interfaces';
+import { MarkReadResult, SerieHistoryEntry } from '@shared/types/history.interfaces';
 import { SerieData, SerieEditForm, SerieForm } from './series.interfaces';
 import {
   ComicCoverRegenerationResult,

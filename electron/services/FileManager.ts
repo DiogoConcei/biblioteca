@@ -5,11 +5,8 @@ import pLimit from 'p-limit';
 import { randomUUID, createHash } from 'crypto';
 
 import LibrarySystem from './abstract/LibrarySystem';
-import {
-  LiteratureChapter,
-  Literatures,
-  PathKind,
-} from '../types/electron-auxiliar.interfaces';
+import { LiteratureChapter, Literatures } from '@shared/types/serie-model.interfaces';
+import { PathKind } from '../types/electron-auxiliar.interfaces';
 
 import { ComicCategory } from '@shared/types/comic.interfaces';
 import { LiteratureForm } from '@shared/types/literature.interfaces';

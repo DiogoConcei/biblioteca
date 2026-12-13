@@ -1,4 +1,4 @@
-import { LiteratureChapter } from '../../../../electron/types/electron-auxiliar.interfaces';
+import { LiteratureChapter } from '@shared/types/serie-model.interfaces';
 import { Filter } from '../types/chapter.interfaces';
 import { FILTERS, PAGE_SIZE } from '../constants/chapterConstants';
 import { useState, useEffect, useMemo, useRef } from 'react';

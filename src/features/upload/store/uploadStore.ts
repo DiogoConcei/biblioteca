@@ -30,24 +30,13 @@ export const useUploadStore = create<UploadStore>((set, get) => ({
   failedItems: [],
   isModalOpen: false,
 
-  populateQueue: (result) => {
-    set((state) => {
-      const knownChapters = new Set(state.pendingChapters.map((c) => c.oldPath));
-      const knownSeries = new Set(state.pendingSeries.map((s) => s.oldPath));
-      return {
-        pendingSeries: [
-          ...state.pendingSeries,
-          ...result.series.filter((s) => !knownSeries.has(s.oldPath)),
-        ],
-        pendingChapters: [
-          ...state.pendingChapters,
-          ...result.chapters.filter((c) => !knownChapters.has(c.oldPath)),
-        ],
-        failedItems: [...state.failedItems, ...result.failed],
-        isModalOpen: result.series.length > 0 && result.chapters.length > 0,
-      };
-    });
-  },
+  populateQueue: (result) =>
+    set({
+      pendingSeries: result.series,
+      pendingChapters: result.chapters,
+      failedItems: result.failed,
+      isModalOpen: result.series.length > 0 && result.chapters.length > 0,
+    }),
 
   closeModal: () => set({ isModalOpen: false }),
 

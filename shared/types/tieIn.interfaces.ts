@@ -5,7 +5,7 @@ import {
   ReadingStatus,
   PrivacyStatus,
   AutoBackupStatus,
-} from '@/shared/types/series.interfaces';
+} from '../../src/shared/types/series.interfaces';
 
 export interface TieIn {
   id: number;

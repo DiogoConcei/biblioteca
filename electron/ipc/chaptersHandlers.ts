@@ -7,8 +7,12 @@ import ManagerFactory from '../services/adapters/ManagerFactory.ts';
 import MediaFactory from '../services/adapters/MediaFactory.ts';
 
 import { MarkReadResult } from '@shared/types/history.interfaces.ts';
-import { graphChapter, ReadingState } from '@shared/types/serie-model.interfaces';
-import { LiteratureChapter, Literatures } from '../types/electron-auxiliar.interfaces.ts';
+import {
+  graphChapter,
+  LiteratureChapter,
+  Literatures,
+  ReadingState,
+} from '@shared/types/serie-model.interfaces';
 import { APIResponse } from '../types/electron-auxiliar.interfaces.ts';
 import CollectionManager from '../services/content/CollectionManager.ts';
 import HistoryManager from '../services/persistence/HistoryManager.ts';

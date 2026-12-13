@@ -2,7 +2,7 @@ import { IpcMain } from 'electron';
 import HistoryManager from '../services/persistence/HistoryManager';
 import ImageManager from '../services/processing/ImageManager';
 import { APIResponse } from '../types/electron-auxiliar.interfaces';
-import { SerieHistoryEntry } from '../types/history.interfaces';
+import { SerieHistoryEntry } from '@shared/types/history.interfaces';
 import storageManager from '../services/StorageManager';
 
 export default function historyHandlers(ipcMain: IpcMain) {

@@ -1,6 +1,6 @@
+import { LiteratureChapter } from '@shared/types/serie-model.interfaces';
 import {
   APIResponse,
-  LiteratureChapter,
   CHAPTER_BUSY,
 } from '../../../electron/types/electron-auxiliar.interfaces';
 import useSerieStore from '../store/useSerieStore';

@@ -1,5 +1,5 @@
 import BookManager from '../content/BookManager.ts';
-import { Book } from '../../types/book.interfaces.ts';
+import { Book } from '@shared/types/book.interfaces.ts';
 import LibrarySystem from '../abstract/LibrarySystem.ts';
 import FileManager from '../FileManager.ts';
 import StorageManager from '../StorageManager.ts';

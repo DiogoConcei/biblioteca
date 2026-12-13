@@ -36,7 +36,7 @@ export default function SerieUpload() {
       onSuccess: async () => {
         const store = useUploadStore.getState();
         store.consumeSeries();
-        await void window.electronAPI.upload.clearSuggestedCovers();
+        await window.electronAPI.upload.clearSuggestedCovers();
 
         useAllSeriesStore.getState().fetchAllSeries();
         navigate(store.pendingChapters.length > 0 ? '/local-upload/chapter' : '/');
@@ -82,7 +82,7 @@ export default function SerieUpload() {
 
   if (error) return <ErrorScreen error={error} />;
   if (initialData.length === 0) {
-    <Loading />;
+    return <Loading />;
   }
 
   const literatureForm = form.watch(`${prefix}.literatureForm`);

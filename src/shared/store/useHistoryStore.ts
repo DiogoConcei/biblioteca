@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { SerieHistoryEntry } from '../../../electron/types/history.interfaces';
+import { SerieHistoryEntry } from '@shared/types/history.interfaces';
 
 interface HistoryState {
   recentSeries: SerieHistoryEntry[];

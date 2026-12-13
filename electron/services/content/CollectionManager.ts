@@ -11,8 +11,7 @@ import {
 import LibrarySystem from '../abstract/LibrarySystem';
 import storageManager from '../StorageManager';
 import FileManager from '../FileManager';
-import { graphSerie } from '@shared/types/serie-model.interfaces';
-import { Literatures } from '../../types/electron-auxiliar.interfaces';
+import { graphSerie, Literatures } from '@shared/types/serie-model.interfaces';
 
 export default class CollectionManager extends LibrarySystem {
   private readonly storageManager = storageManager;

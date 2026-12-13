@@ -260,7 +260,6 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
         applySettings(rendition);
 
         const target = lastCfi?.trim() || undefined;
-        console.log('[EPUB] alvo (lastCfi):', target); // TEMP: diagnóstico
         try {
           await rendition.display(target);
         } catch (err) {
@@ -270,7 +269,6 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
 
         if (isStale()) return;
         // TEMP: diagnóstico
-        console.log('[EPUB] após 1º display:', rendition.currentLocation()?.start?.cfi);
 
         // Só depois do display: o effect de configurações passa a valer
         setIsReady(true);
@@ -297,11 +295,6 @@ const EpubViewer = forwardRef<EpubViewerRef, EpubViewerProps>(
             console.error('[EPUB] Falha ao reposicionar:', err);
           }
           if (isStale()) return;
-          // TEMP: diagnóstico
-          console.log(
-            '[EPUB] após reposicionar:',
-            rendition.currentLocation()?.start?.cfi,
-          );
         }
 
         setInitialLocationLoaded(true);

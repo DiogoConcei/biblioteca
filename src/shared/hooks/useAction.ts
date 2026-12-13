@@ -6,7 +6,7 @@ import useSerieStore, { StoreSerie } from '../store/useSerieStore';
 import {
   LiteratureChapter,
   Literatures,
-} from '../../../electron/types/electron-auxiliar.interfaces';
+} from '@shared/types/serie-model.interfaces';
 import { useHistoryStore } from '../store/useHistoryStore';
 import useCollection from './useCollection';
 import { useCollectionStore } from '../store/useCollectionStore';

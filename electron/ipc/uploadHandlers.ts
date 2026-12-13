@@ -2,7 +2,8 @@ import { IpcMain } from 'electron';
 
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { SerieData, SerieForm } from '../../src/shared/types/series.interfaces.ts';
-import { APIResponse, LiteratureChapter } from '../types/electron-auxiliar.interfaces.ts';
+import { LiteratureChapter } from '@shared/types/serie-model.interfaces';
+import { APIResponse } from '../types/electron-auxiliar.interfaces.ts';
 import {
   ChapterUploadPayload,
   ProcessedChapterResult,
@@ -146,8 +147,18 @@ export default function uploadHandlers(ipcMain: IpcMain) {
       if (typeof oldPath !== 'string')
         return { success: false, error: 'Caminho inválido.' };
       try {
-        const [entries] = await fileManager.searchChapters(oldPath);
-        const result = await imageManager.suggestCover(entries, type);
+        const isBook = type === LiteratureForm.BOOK;
+
+        const entries = isBook
+          ? await bookManager.listBookPaths(oldPath)
+          : (await fileManager.searchChapters(oldPath))[0];
+
+        const result = await imageManager.suggestCover(
+          entries,
+          type,
+          isBook ? (f, o) => bookManager.generateBookCover(f, o) : undefined,
+        );
+
         return { success: true, data: result };
       } catch (err) {
         console.error('Erro ao criar sugestão de capas para a série:', err);

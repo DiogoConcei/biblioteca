@@ -1,6 +1,6 @@
 import { LiteratureForm } from '@shared/types/literature.interfaces';
-import { Literatures } from '../../electron/types/electron-auxiliar.interfaces';
-import { Collection } from '@/shared/types/collections.interfaces';
+import { Literatures } from '@shared/types/serie-model.interfaces';
+import { Collection } from '../../src/shared/types/collections.interfaces';
 import { TieIn } from './tieIn.interfaces';
 
 export interface HistoryFile {

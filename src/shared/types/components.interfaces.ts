@@ -1,14 +1,14 @@
 import { Control } from 'react-hook-form';
 
-import { Manga } from '../../../electron/types/manga.interfaces';
+import { Manga } from '@shared/types/manga.interfaces';
 import {
+  Literatures,
   LiteraturesAttributes,
   LiteratureChapterAttributes,
   viewData,
   Locator,
 } from '@shared/types/serie-model.interfaces';
 import {
-  Literatures,
   Status,
   ChapterView,
 } from '../../../electron/types/electron-auxiliar.interfaces';

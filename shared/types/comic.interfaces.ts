@@ -5,9 +5,12 @@ import {
   ReadingState,
   ViewMode,
 } from '@shared/types/serie-model.interfaces';
-import { ReadingStatus, AutoBackupStatus } from '@/shared/types/series.interfaces';
+import {
+  ReadingStatus,
+  AutoBackupStatus,
+  PrivacyStatus,
+} from '../../src/shared/types/series.interfaces';
 import { ComicTieIn } from './tieIn.interfaces';
-import { PrivacyStatus } from '@/shared/types/series.interfaces';
 
 export interface Comic extends graphSerie<ComicEdition> {
   id: number;

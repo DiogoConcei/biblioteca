@@ -3,7 +3,7 @@ import { MAX_NEW_BADGES } from '../constants/chapterConstants';
 import { DAY_MS, NEW_CHAPTER_DAYS } from '../constants/chapterConstants';
 import { ReadingState } from '@shared/types/serie-model.interfaces';
 import { CompiledBookItem, VisitedMarker } from '../types/spotligth-interfaces';
-import { BookChapter } from '../../../../electron/types/book.interfaces';
+import { BookChapter } from '@shared/types/book.interfaces';
 
 export const daysSince = (chapter: Chapter) =>
   Math.floor((Date.now() - new Date(chapter.createdAt).getTime()) / DAY_MS);

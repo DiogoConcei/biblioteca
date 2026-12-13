@@ -33,11 +33,6 @@ export default function EpubReader({ chapter }: { chapter: ChapterView }) {
     [chapter, state?.fromStart],
   );
 
-  console.log('epub start', {
-    fromStart: state?.fromStart,
-    lastCfi: startChapter.lastCfi,
-  });
-
   const {
     handleNextPage,
     handlePrevPage,

@@ -2,8 +2,9 @@ import path from 'path';
 import fse from 'fs-extra';
 
 import FileSystem from '../abstract/LibrarySystem.ts';
-import { Literatures, APIResponse } from '../../types/electron-auxiliar.interfaces.ts';
-import { TieIn } from '../../types/tieIn.interfaces.ts';
+import { Literatures } from '@shared/types/serie-model.interfaces';
+import { APIResponse } from '../../types/electron-auxiliar.interfaces.ts';
+import { TieIn } from '@shared/types/tieIn.interfaces.ts';
 
 export default class ValidationManager extends FileSystem {
   constructor() {

@@ -5,8 +5,11 @@ import {
   ReadingState,
   ViewMode,
 } from '@shared/types/serie-model.interfaces';
-import { ReadingStatus, AutoBackupStatus } from '@/shared/types/series.interfaces';
-import { PrivacyStatus } from '@/shared/types/series.interfaces';
+import {
+  ReadingStatus,
+  AutoBackupStatus,
+  PrivacyStatus,
+} from '../../src/shared/types/series.interfaces';
 
 export interface Book extends graphSerie<BookChapter> {
   id: number;

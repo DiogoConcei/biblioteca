@@ -3,8 +3,7 @@ import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { Manga } from '@shared/types/manga.interfaces';
 import { Comic } from '@shared/types/comic.interfaces';
 
-import { ViewMode } from '@shared/types/serie-model.interfaces';
-import { LiteratureChapter } from '../../../electron/types/electron-auxiliar.interfaces';
+import { LiteratureChapter, ViewMode } from '@shared/types/serie-model.interfaces';
 
 export enum ReadingStatus {
   IN_PROGRESS = 'Em andamento',

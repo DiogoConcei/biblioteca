@@ -1,4 +1,4 @@
-import { LiteratureChapter } from '../../electron/types/electron-auxiliar.interfaces';
+import { LiteratureChapter } from '@shared/types/serie-model.interfaces';
 
 export interface UseChapterParams {
   serieName: string;

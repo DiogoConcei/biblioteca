@@ -1,15 +1,10 @@
 import { LiteratureForm } from '@shared/types/literature.interfaces';
-import { DownloadStatus } from '@shared/types/serie-model.interfaces';
-import { Manga, MangaChapter } from './manga.interfaces';
-import { Book, BookChapter } from './book.interfaces';
+import { DownloadStatus, ReadableSerie } from '@shared/types/serie-model.interfaces';
 import { MediaContent, MediaType } from './media.interfaces';
-import { Comic, ComicEdition } from './comic.interfaces';
-import { TieIn } from './tieIn.interfaces';
 import { ReadingStatus } from '../../src/shared/types/series.interfaces';
 
 export const CHAPTER_BUSY = 'CHAPTER_BUSY';
 
-export type LiteratureChapter = ComicEdition | MangaChapter | BookChapter;
 export type PathKind = 'serie' | 'chapter' | 'tie-in' | 'invalid';
 
 export interface DownloadBatchResult {
@@ -17,8 +12,6 @@ export interface DownloadBatchResult {
   failed: number[];
   busy: number[];
 }
-
-export type Literatures = Manga | Comic | Book;
 
 export interface APIResponse<T> {
   success: boolean;
@@ -64,8 +57,6 @@ export interface AppConfig {
     global_id: number;
   };
 }
-
-export type ReadableSerie = Literatures | TieIn;
 
 export type Status = ReadingStatus;
 

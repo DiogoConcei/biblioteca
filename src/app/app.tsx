@@ -10,7 +10,6 @@ import ChapterUpload from '@/features/upload/chapterUpload/ChapterUpload';
 import UploadChoice from '@/features/upload/components/UploadChoice/UploadChoice';
 import SeriePage from '@/features/libraryBrowser/seriePage/SeriePage';
 import EditSerie from '@/features/editSerieDashboard/editSerie/EditSerie';
-import Viewer from '@/features/viewer/graphViewer/graphViewer';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import ViewerRoute from '@/features/viewer/viewerRoute';
 
@@ -47,14 +46,8 @@ const App = () => {
               path={`${LiteratureForm.COMIC}/:serie_name/:serie_id`}
               element={<SeriePage literatureForm={LiteratureForm.COMIC} />}
             />
-            {/* <Route path="Books/:book_name/:book_id" element={<BookPage />} /> */}
-            {/* <Route path="Quadrinho/:comic_name/:comic_id" element={<ComicPage />} /> */}
             {/* <Route path="TieIn/:tiein_name" element={<TieInPage />} /> */}
           </Route>
-          {/* <Route
-            path="book/:serie_name/:serie_id/:chapter_name/:chapter_id/:page/:isRead"
-            element={<BookViewer />}
-          /> */}
           <Route
             path=":serie_name/:serie_id/:chapter_name/:chapter_id/:page/:isRead"
             element={<ViewerRoute />}

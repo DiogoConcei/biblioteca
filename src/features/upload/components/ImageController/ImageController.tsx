@@ -35,10 +35,9 @@ export default function ImageController<T extends FieldValues>({
   }, [field.value, loadExistingImage]);
 
   useEffect(() => {
-    console.log('[capas] efeito rodou', { sourcePath, type }); // aqui
     setSuggestCovers([]);
     setCarouselIndex(0);
-    if (!sourcePath || !type || type === LiteratureForm.BOOK) return;
+    if (!sourcePath || !type) return;
 
     let cancelled = false;
 

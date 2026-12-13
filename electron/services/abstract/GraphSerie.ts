@@ -2,8 +2,11 @@ import path from 'path';
 import fse from 'fs-extra';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { SerieForm } from '../../../src/shared/types/series.interfaces.ts';
-import { graphChapter, graphSerie } from '@shared/types/serie-model.interfaces';
-import { Literatures } from '../../types/electron-auxiliar.interfaces';
+import {
+  graphChapter,
+  graphSerie,
+  Literatures,
+} from '@shared/types/serie-model.interfaces';
 import type { StorageManager } from '../StorageManager';
 import ImageManager from '../processing/ImageManager.ts';
 import LibrarySystem from './LibrarySystem';

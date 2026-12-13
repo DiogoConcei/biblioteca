@@ -12,11 +12,11 @@ import { randomUUID } from 'crypto';
 import { SuggestedCover } from '../../types/electron-auxiliar.interfaces.ts';
 
 type CoverPlan = { chapters: number; pages: number[]; defaultPage: number };
-
+type CoverGenerator = (file: string, outDir: string) => Promise<string>;
 const COVER_PLANS: Partial<Record<LiteratureForm, CoverPlan | null>> = {
   [LiteratureForm.MANGA]: { chapters: 1, pages: [0, 1, 2], defaultPage: 1 },
   [LiteratureForm.COMIC]: { chapters: 4, pages: [0], defaultPage: 0 },
-  [LiteratureForm.BOOK]: null,
+  [LiteratureForm.BOOK]: { chapters: 4, pages: [0], defaultPage: 0 },
   [LiteratureForm.NONE]: null,
 };
 
@@ -40,6 +40,7 @@ export default class ImageManager extends LibrarySystem {
   public async suggestCover(
     entries: string[],
     literatureForm: LiteratureForm,
+    generate?: CoverGenerator,
   ): Promise<SuggestedCover[]> {
     const plan = COVER_PLANS[literatureForm];
     if (!plan) return [];
@@ -52,7 +53,12 @@ export default class ImageManager extends LibrarySystem {
 
     const perArchive = await Promise.all(
       sources.map((archive, i) =>
-        this.coverCandidates(archive, path.join(sessionDir, String(i)), plan.pages),
+        this.coverCandidates(
+          archive,
+          path.join(sessionDir, String(i)),
+          plan.pages,
+          generate,
+        ),
       ),
     );
 
@@ -489,6 +495,7 @@ export default class ImageManager extends LibrarySystem {
     archive: string,
     outDir: string,
     pages: number[],
+    generate?: CoverGenerator,
   ): Promise<SuggestedCover[]> {
     await fse.ensureDir(outDir);
     const onlyFirst = pages.length === 1 && pages[0] === 0;
@@ -522,8 +529,10 @@ export default class ImageManager extends LibrarySystem {
       }
     }
 
-    // quadrinho (só página 0), PDF, ou a extração por página falhou
-    const cover = await this.generateCover(archive, outDir);
+    const cover = await (
+      generate ? generate(archive, outDir) : this.generateCover(archive, outDir)
+    ).catch(() => '');
+
     return cover ? [this.toSuggestion(archive, cover, 0)] : [];
   }
 

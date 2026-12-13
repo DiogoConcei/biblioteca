@@ -37,3 +37,34 @@
     flex: 1;
   }
 }
+
+.trigger,
+.modal button {
+  @include interactive-button;
+  padding: $spacing-2 $spacing-4;
+  border: 2px solid rgba($amethyst, 0.5);
+  border-radius: $radius-md;
+  background: rgba($gunmetal, 0.6);
+  color: $snow;
+
+  &:hover {
+    border-color: $amethyst;
+  }
+}
+
+.trigger {
+  align-self: center;
+}
+
+.list li {
+  align-items: center;
+  border-bottom: 1px solid rgba($amethyst, 0.2);
+}
+
+.orderBtn {
+  @include interactive-button;
+  border: 1px solid $amethyst;
+  padding: $spacing-3;
+  border-radius: $radius-md;
+  color: $snow;
+}

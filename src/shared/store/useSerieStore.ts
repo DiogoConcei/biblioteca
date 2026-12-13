@@ -1,14 +1,12 @@
 import { create } from 'zustand';
-import { TieIn } from '../../../electron/types/tieIn.interfaces';
+import { TieIn } from '@shared/types/tieIn.interfaces';
 
 import {
+  LiteratureChapter,
   LiteratureChapterAttributes,
+  Literatures,
   LiteraturesAttributes,
 } from '@shared/types/serie-model.interfaces';
-import {
-  Literatures,
-  LiteratureChapter,
-} from '../../../electron/types/electron-auxiliar.interfaces';
 import { useUIStore } from './useUIStore';
 
 export type StoreSerie = Omit<Literatures, 'chapters'> | Omit<TieIn, 'chapters'>;

@@ -14,10 +14,10 @@ import { SerieEditForm } from '../../src/shared/types/series.interfaces.ts';
 
 import { ComicTieIn, TieIn } from '@shared/types/tieIn.interfaces.ts';
 import {
-  APIResponse,
   LiteratureChapter,
   Literatures,
-} from '../types/electron-auxiliar.interfaces.ts';
+} from '@shared/types/serie-model.interfaces';
+import { APIResponse } from '../types/electron-auxiliar.interfaces.ts';
 
 export default function seriesHandlers(ipcMain: IpcMain) {
   const tieIn = new TieInManager();
