@@ -353,7 +353,6 @@ export default class FileManager extends LibrarySystem {
     return finalPath;
   }
 
-  // Serve para pegar tods os caminhos de json
   public async getDataPaths(): Promise<string[]> {
     try {
       const directories = [this.comicsData, this.mangasData, this.booksData];

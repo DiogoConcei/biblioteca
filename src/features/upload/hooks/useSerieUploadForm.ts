@@ -53,8 +53,12 @@ export function useSerieUploadForm(
   const submit = handleSubmit(
     async ({ series }) => {
       try {
-        await window.electronAPI.upload.uploadSeries(series);
+        console.log('[upload] enviando');
+        const response = await window.electronAPI.upload.uploadSeries(series);
+        console.log('[upload] terminou', response);
         onSuccess();
+
+        if (!response.success) throw new Error('Falha no upload');
       } catch {
         setError('root.server', {
           message: 'Falha ao enviar as séries. Tente novamente.',

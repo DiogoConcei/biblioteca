@@ -105,8 +105,6 @@ declare global {
         processFiles: (
           filePaths: string[],
         ) => Promise<APIResponse<ProcessedUploadResult>>;
-        processSeries: (filePaths: string[]) => Promise<APIResponse<SerieData[]>>;
-        uploadSerie: (serieData: SerieForm) => Promise<APIResponse<SerieForm>>;
         uploadSeries: (serieData: SerieForm[]) => Promise<APIResponse<SerieForm[]>>;
         listBooks: (sourcePath: string) => Promise<APIResponse<SerieForm[]>>;
 

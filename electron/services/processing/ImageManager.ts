@@ -7,7 +7,7 @@ import LibrarySystem from '../abstract/LibrarySystem.ts';
 import FileManager from '../FileManager.ts';
 import ArchiveManager from './ArchiveManager.ts';
 import PdfManager from './PdfManager.ts';
-import { ComicEdition } from '../../types/comic.interfaces.ts';
+import { ComicEdition } from '@shared/types/comic.interfaces.ts';
 import { randomUUID } from 'crypto';
 import { SuggestedCover } from '../../types/electron-auxiliar.interfaces.ts';
 

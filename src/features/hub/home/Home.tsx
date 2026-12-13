@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ListFilter, Settings, Play, Pencil, Dices } from 'lucide-react';
-import { SerieData } from '@/shared/types/series.interfaces';
 import Loading from '@/shared/components/Loading/Loading';
 import CustomSelect from '@/shared/components/CustomSelect/CustomSelect';
-import { SelectOptionValue } from '@/shared/types/components.interfaces';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import useAction from '@/shared/hooks/useAction';
 import { useUIStore } from '@/shared/store/useUIStore';
@@ -25,7 +23,7 @@ export default function Home() {
   const pendingSeries = useUploadStore((state) => state.pendingSeries);
   const pendingChapters = useUploadStore((state) => state.pendingChapters);
 
-  const { lastChapter } = useAction();
+  const { OpenLastChapter } = useAction();
 
   const handleImageLoad = (id: number) => {
     setLoadedImages((prev) => ({ ...prev, [id]: true }));
@@ -200,7 +198,7 @@ export default function Home() {
                   <button
                     className={styles.playChapter}
                     aria-label={`Excluir série ${serie.name}`}
-                    onClick={(e) => lastChapter(e, serie.id)}
+                    onClick={(e) => OpenLastChapter(e, serie.id)}
                   >
                     <Play size={'24'} />
                   </button>

@@ -6,11 +6,18 @@ import FileManager from '../services/FileManager.ts';
 import ImageManager from '../services/processing/ImageManager.ts';
 import UserManager from '../services/UserManager.ts';
 import TieInManager from '../services/content/TieInManager.ts';
-import { SerieInCollection } from '../../src/shared/types/collections.interfaces.ts';
+import {
+  Collection,
+  SerieInCollection,
+} from '../../src/shared/types/collections.interfaces.ts';
 import { SerieEditForm } from '../../src/shared/types/series.interfaces.ts';
 
-import { TieIn } from '@shared/types/tieIn.interfaces.ts';
-import { APIResponse, Literatures } from '../types/electron-auxiliar.interfaces.ts';
+import { ComicTieIn, TieIn } from '@shared/types/tieIn.interfaces.ts';
+import {
+  APIResponse,
+  LiteratureChapter,
+  Literatures,
+} from '../types/electron-auxiliar.interfaces.ts';
 
 export default function seriesHandlers(ipcMain: IpcMain) {
   const tieIn = new TieInManager();
@@ -80,7 +87,7 @@ export default function seriesHandlers(ipcMain: IpcMain) {
         if (!data) throw new Error('Dados da série não encontrados.');
 
         const updatedChapters = await Promise.all(
-          (data.chapters ?? []).map(async (chapter) => ({
+          (data.chapters ?? []).map(async (chapter: LiteratureChapter) => ({
             ...chapter,
             coverImage: imageManager.getMediaUrl(
               chapter.coverImage || chapter.chapterPath || '',
@@ -91,7 +98,7 @@ export default function seriesHandlers(ipcMain: IpcMain) {
         const childSeries = 'childSeries' in data ? (data.childSeries ?? []) : [];
 
         const updatedChildSeries = await Promise.all(
-          childSeries.map(async (tieIn) => ({
+          childSeries.map(async (tieIn: ComicTieIn) => ({
             ...tieIn,
             coverImage: imageManager.getMediaUrl(tieIn.coverImage || ''),
           })),
@@ -128,7 +135,7 @@ export default function seriesHandlers(ipcMain: IpcMain) {
           await collectionManager.addInCollection(dataPath, collectionName);
         } else {
           serieData.metadata.collections = collections.filter(
-            (col) => col !== collectionName,
+            (col: Collection) => col.name !== collectionName,
           );
 
           await collectionManager.removeInCollection(collectionName, serieData.id);

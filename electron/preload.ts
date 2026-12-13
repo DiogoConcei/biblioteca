@@ -7,11 +7,7 @@ import {
   SerieInCollection,
   ScrapedMetadata,
 } from '../src/shared/types/collections.interfaces.ts';
-import {
-  SerieData,
-  SerieEditForm,
-  SerieForm,
-} from '../src/shared/types/series.interfaces.ts';
+import { SerieEditForm, SerieForm } from '../src/shared/types/series.interfaces.ts';
 import {
   APIResponse,
   Literatures,
@@ -90,10 +86,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   upload: {
     processFiles: (filePaths: string[]): Promise<APIResponse<ProcessedUploadResult>> =>
       ipcRenderer.invoke('upload:process-files', filePaths),
-    processSeries: (filePaths: string[]): Promise<APIResponse<SerieData[]>> =>
-      ipcRenderer.invoke('upload:process-series', filePaths),
-    uploadSerie: (serieData: SerieForm): Promise<APIResponse<void>> =>
-      ipcRenderer.invoke('upload:process-serie', serieData),
     uploadSeries: (serieData: SerieForm[]): Promise<APIResponse<void>> =>
       ipcRenderer.invoke('upload:process-series', serieData),
     uploadChapter: (

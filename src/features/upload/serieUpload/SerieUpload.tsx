@@ -33,10 +33,11 @@ export default function SerieUpload() {
 
   const { form, currentIndex, fields, next, prev, submit, serverError, isSubmitting } =
     useSerieUploadForm(initialData, {
-      onSuccess: () => {
+      onSuccess: async () => {
         const store = useUploadStore.getState();
         store.consumeSeries();
-        void window.electronAPI.upload.clearSuggestedCovers();
+        await void window.electronAPI.upload.clearSuggestedCovers();
+
         useAllSeriesStore.getState().fetchAllSeries();
         navigate(store.pendingChapters.length > 0 ? '/local-upload/chapter' : '/');
       },
@@ -62,6 +63,7 @@ export default function SerieUpload() {
   useEffect(() => {
     return () => {
       useUploadStore.getState().consumeSeries();
+
       void window.electronAPI.upload.clearSuggestedCovers();
     };
   }, []);
@@ -79,7 +81,9 @@ export default function SerieUpload() {
   };
 
   if (error) return <ErrorScreen error={error} />;
-  if (initialData.length === 0 || isSubmitting === true) return <Loading />;
+  if (initialData.length === 0) {
+    <Loading />;
+  }
 
   const literatureForm = form.watch(`${prefix}.literatureForm`);
   const serieErrors = errors.series?.[currentIndex];
@@ -90,6 +94,12 @@ export default function SerieUpload() {
 
   return (
     <article className={styles.page} style={pageStyle}>
+      {isSubmitting && (
+        <div className={styles.overlay}>
+          <Loading />
+        </div>
+      )}
+
       <h1 className={styles.title}>
         Personalizando série ({currentIndex + 1}/{fields.length}):{' '}
         {fields[currentIndex]?.name || 'Nova Série'}

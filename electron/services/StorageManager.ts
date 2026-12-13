@@ -230,10 +230,13 @@ export class StorageManager extends LibrarySystem {
   private updateCache(serie: graphSerie): void {
     this._seriesCache.set(serie.dataPath, serie as Literatures | TieIn);
 
-    if (this._viewDataCache !== null) {
-      const resumo = this.mountViewData(serie);
-      this._viewDataCache.set(serie.dataPath, resumo);
+    if (this._viewDataCache !== null && !this.isChildSerie(serie)) {
+      this._viewDataCache.set(serie.dataPath, this.mountViewData(serie));
     }
+  }
+
+  private isChildSerie(serie: graphSerie): boolean {
+    return path.relative(this.childSeriesData, path.dirname(serie.dataPath)) === '';
   }
 
   private removeFromCache(serie: graphSerie): void {
