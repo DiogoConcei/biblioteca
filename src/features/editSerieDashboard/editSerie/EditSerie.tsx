@@ -19,6 +19,7 @@ import Rating from '@/shared/components/Rating/Rating';
 import { APIResponse } from '../../../../electron/types/electron-auxiliar.interfaces';
 import { useState, useEffect } from 'react';
 import useImage from '@/shared/hooks/useImage';
+import { runIpcWithToast } from '@/shared/utils/toast';
 import {
   Eye,
   EyeOff,
@@ -188,15 +189,23 @@ export default function EditSerie() {
     };
 
     setLoading(true);
+    try {
+      const response = await runIpcWithToast(
+        () => window.electronAPI.series.updateSerie(editedSerie),
+        {
+          loading: 'Salvando alterações da série...',
+          success: 'Série atualizada com sucesso.',
+          error: 'Falha ao atualizar dados da série.',
+        },
+      );
 
-    const response: APIResponse<void> =
-      await window.electronAPI.series.updateSerie(editedSerie);
-
-    if (response.success) {
+      if (response && response.success) {
+        navigate('/');
+      } else {
+        setError(response?.error ?? 'Falha em atualizar dados da série');
+      }
+    } finally {
       setLoading(false);
-      navigate('/');
-    } else {
-      setError('Falha em atualizar dados da série');
     }
   };
 

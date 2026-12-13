@@ -3,8 +3,10 @@ import { useUIStore } from '@/shared/store/useUIStore';
 import useImage from '@/shared/hooks/useImage';
 import useClickOutside from '@/shared/hooks/useClickOutside';
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import Loading from '@/shared/components/Loading/Loading';
 import ConfirmDialog from '@/shared/components/ConfirmDialog/ConfirmDialog';
+import { extractErrorMessage, notifyIpcError } from '@/shared/utils/toast';
 
 import { X, Plus, Trash } from 'lucide-react';
 
@@ -42,9 +44,13 @@ export default function BackgroundGallery({
         );
         if (response.success && response.data) {
           setBackgroundGallery(response.data);
+        } else if (!response.success) {
+          notifyIpcError(response, 'Erro ao carregar galeria de fundos.');
         }
-      } catch (e) {
-        setError('Erro ao carregar galeria');
+      } catch (e: unknown) {
+        const msg = extractErrorMessage(e, 'Erro ao carregar galeria de fundos.');
+        setError(msg);
+        toast.error(msg);
       }
     }
     getCoverGallery();
@@ -73,11 +79,19 @@ export default function BackgroundGallery({
         }
 
         setImageToDelete(null);
+        toast.success('Imagem de fundo removida da galeria.');
       } else {
-        setDeleteError('Erro ao deletar a capa');
+        const msg = response.error ?? 'Erro ao deletar a imagem de fundo.';
+        setDeleteError(msg);
+        toast.error(msg);
       }
-    } catch (error) {
-      setDeleteError('Falha na comunicação ao deletar');
+    } catch (error: unknown) {
+      const msg = extractErrorMessage(
+        error,
+        'Falha na comunicação ao deletar a imagem.',
+      );
+      setDeleteError(msg);
+      toast.error(msg);
     } finally {
       setIsDeleting(false);
     }
@@ -94,6 +108,7 @@ export default function BackgroundGallery({
     const pickedPath = await getPreview();
     if (!pickedPath) return;
     onSelect(pickedPath);
+    toast.success('Imagem de fundo selecionada. Salve a série para confirmar.');
   };
 
   const tiles = [

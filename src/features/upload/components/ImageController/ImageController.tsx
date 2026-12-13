@@ -5,6 +5,8 @@ import useImage from '@/shared/hooks/useImage';
 import styles from './ImageController.module.scss';
 import { LiteratureForm } from '@shared/types/literature.interfaces';
 import { SuggestedCover } from '@/shared/types/preload';
+import { extractErrorMessage, notifyIpcError } from '@/shared/utils/toast';
+import { toast } from 'sonner';
 
 export default function ImageController<T extends FieldValues>({
   control,
@@ -45,7 +47,11 @@ export default function ImageController<T extends FieldValues>({
       try {
         const response = await window.electronAPI.upload.suggestCovers(sourcePath, type);
         if (cancelled) return;
-        if (!response.success || !response.data) return;
+        if (!response.success) {
+          notifyIpcError(response, 'Falha ao sugerir capas.');
+          return;
+        }
+        if (!response.data) return;
 
         setSuggestCovers(response.data);
 
@@ -63,8 +69,10 @@ export default function ImageController<T extends FieldValues>({
           sourceRef.current = 'suggestion';
           onChangeRef.current(pick.path);
         }
-      } catch {
-        // Falha ignorada
+      } catch (error: unknown) {
+        if (!cancelled) {
+          toast.error(extractErrorMessage(error, 'Falha ao sugerir capas.'));
+        }
       }
     })();
 

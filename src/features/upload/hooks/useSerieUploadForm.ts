@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { uploadSchema, type UploadFormValues } from '../schemas/upload.schema';
 import { EMPTY_SERIE, toSerieForm } from '../utils/serie';
 import { SerieData } from '@/shared/types/series.interfaces';
+import { runIpcWithToast } from '@/shared/utils/toast';
 
 export function useSerieUploadForm(
   initial: SerieData[],
@@ -52,16 +53,28 @@ export function useSerieUploadForm(
 
   const submit = handleSubmit(
     async ({ series }) => {
-      try {
-        const response = await window.electronAPI.upload.uploadSeries(series);
-        onSuccess();
+      const response = await runIpcWithToast(
+        () => window.electronAPI.upload.uploadSeries(series),
+        {
+          loading:
+            series.length > 1 ? 'Criando séries...' : 'Criando série...',
+          success:
+            series.length > 1
+              ? `${series.length} séries criadas com sucesso.`
+              : 'Série criada com sucesso.',
+          error: 'Falha ao enviar as séries. Tente novamente.',
+        },
+      );
 
-        if (!response.success) throw new Error('Falha no upload');
-      } catch {
+      if (!response || !response.success) {
         setError('root.server', {
-          message: 'Falha ao enviar as séries. Tente novamente.',
+          message:
+            response?.error || 'Falha ao enviar as séries. Tente novamente.',
         });
+        return;
       }
+
+      onSuccess();
     },
     (errors) => {
       const firstInvalid = errors.series?.findIndex?.((e) => e);

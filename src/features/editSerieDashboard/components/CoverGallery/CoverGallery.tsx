@@ -3,11 +3,13 @@ import styles from './CoverGallery.module.scss';
 import Loading from '@/shared/components/Loading/Loading';
 import { useUIStore } from '@/shared/store/useUIStore';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import useSerieStore from '@/shared/store/useSerieStore';
 import useImage from '@/shared/hooks/useImage';
 import { Plus, Trash, X } from 'lucide-react';
 import { SerieGalleryProps } from '../../types/serieGallery.interfaces';
 import ConfirmDialog from '@/shared/components/ConfirmDialog/ConfirmDialog';
+import { extractErrorMessage, notifyIpcError } from '@/shared/utils/toast';
 
 export default function CoverGallery({
   onClose,
@@ -35,9 +37,13 @@ export default function CoverGallery({
         );
         if (response.success && response.data) {
           setGalleryImages(response.data);
+        } else if (!response.success) {
+          notifyIpcError(response, 'Erro ao carregar galeria de capas.');
         }
-      } catch (e) {
-        setError('Erro ao carregar galeria');
+      } catch (e: unknown) {
+        const msg = extractErrorMessage(e, 'Erro ao carregar galeria de capas.');
+        setError(msg);
+        toast.error(msg);
       }
     }
     getCoverGallery();
@@ -49,6 +55,7 @@ export default function CoverGallery({
     const pickedPath = await getPreview();
     if (!pickedPath) return;
     onSelect(pickedPath);
+    toast.success('Capa selecionada. Salve a série para confirmar.');
   };
 
   const askDelete = (e: React.MouseEvent, imgUrl: string) => {
@@ -81,11 +88,19 @@ export default function CoverGallery({
         }
 
         setImageToDelete(null);
+        toast.success('Capa removida da galeria.');
       } else {
-        setDeleteError('Erro ao deletar a capa');
+        const msg = response.error ?? 'Erro ao deletar a capa.';
+        setDeleteError(msg);
+        toast.error(msg);
       }
-    } catch (error) {
-      setDeleteError('Falha na comunicação ao deletar');
+    } catch (error: unknown) {
+      const msg = extractErrorMessage(
+        error,
+        'Falha na comunicação ao deletar a capa.',
+      );
+      setDeleteError(msg);
+      toast.error(msg);
     } finally {
       setIsDeleting(false);
     }

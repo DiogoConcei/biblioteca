@@ -5,6 +5,8 @@ import { SerieInCollection } from '@/shared/types/collections.interfaces';
 import { Collection } from '@/shared/types/collections.interfaces';
 import { X, Bookmark } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { extractErrorMessage, notifyIpcError } from '@/shared/utils/toast';
 
 interface CollectionsViewProps {
   onClose: () => void;
@@ -33,9 +35,13 @@ export default function CollectionsView({ onClose, collections }: CollectionsVie
       if (response.success) {
         selectedCollection.coverImage = serieForCover.coverImage;
         setSerieForCover(null);
+        toast.success('Capa da coleção atualizada com sucesso.');
+      } else {
+        notifyIpcError(response, 'Erro ao atualizar capa da coleção.');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Erro ao atualizar capa:', error);
+      toast.error(extractErrorMessage(error, 'Erro ao atualizar capa da coleção.'));
     } finally {
       setIsUpdatingCover(false);
     }

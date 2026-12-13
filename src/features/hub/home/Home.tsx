@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { ListFilter, Settings, Play, Pencil, Dices } from 'lucide-react';
 import Loading from '@/shared/components/Loading/Loading';
 import CustomSelect from '@/shared/components/CustomSelect/CustomSelect';
@@ -10,6 +11,7 @@ import useSerieStore from '@/shared/store/useSerieStore';
 import useAllSeries from '@/shared/hooks/useAllSeries';
 import SearchBar from '@/features/hub/components/SearchBar/SearchBar';
 import { useUploadStore } from '@/features/upload/store/uploadStore';
+import { runIpcWithToast } from '@/shared/utils/toast';
 import styles from './Home.module.scss';
 
 export default function Home() {
@@ -48,31 +50,40 @@ export default function Home() {
       window.electronAPI.webUtilities.getPathForFile(file),
     );
 
-    try {
-      const response = await window.electronAPI.upload.processFiles(filePaths);
-      populateQueue(response.data);
+    const response = await runIpcWithToast(
+      () => window.electronAPI.upload.processFiles(filePaths),
+      {
+        loading: 'Processando arquivos...',
+        error: 'Erro ao carregar arquivos.',
+        silentSuccess: true,
+      },
+    );
 
-      if (response.data.tieIns?.length > 0) {
-        console.warn(
-          `${response.data.tieIns.length} item(ns) de Tie-In foram ignorados — fluxo ainda não implementado.`,
-        );
-      }
+    if (!response || !response.success || !response.data) return;
 
-      const currentStore = useUploadStore.getState();
-      if (currentStore.isModalOpen) return;
+    populateQueue(response.data);
 
-      if (currentStore.pendingSeries.length > 0) {
-        navigate('/local-upload/serie');
-      } else if (currentStore.pendingChapters.length > 0) {
-        navigate('/local-upload/chapter');
-      } else if (response.data.failed.length > 0) {
-        console.error(`${response.data.failed.length} item(ns) falharam ao processar.`);
-      }
-    } catch (error) {
-      console.error('Erro ao carregar arquivos', error);
-      // sem re-throw: nada está aguardando essa promise, relançar só vira
-      // unhandled rejection silenciosa. Quando os toasts existirem, troca
-      // este console.error por um toast de erro.
+    if (response.data.tieIns?.length > 0) {
+      toast.warning(
+        `${response.data.tieIns.length} item(ns) de Tie-In foram ignorados — fluxo ainda não implementado.`,
+      );
+    }
+
+    const currentStore = useUploadStore.getState();
+    if (currentStore.isModalOpen) return;
+
+    if (currentStore.pendingSeries.length > 0) {
+      toast.success(
+        `${currentStore.pendingSeries.length} série(s) pronta(s) para cadastro.`,
+      );
+      navigate('/local-upload/serie');
+    } else if (currentStore.pendingChapters.length > 0) {
+      toast.success(
+        `${currentStore.pendingChapters.length} capítulo(s) pronto(s) para upload.`,
+      );
+      navigate('/local-upload/chapter');
+    } else if (response.data.failed.length > 0) {
+      toast.error(`${response.data.failed.length} item(ns) falharam ao processar.`);
     }
   };
 

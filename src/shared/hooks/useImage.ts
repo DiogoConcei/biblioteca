@@ -1,4 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { extractErrorMessage } from '@/shared/utils/toast';
 
 const DIRECT_SRC = /^(data:|https?:|media:|asset:|lib-media:)/;
 
@@ -30,9 +32,17 @@ export default function useImage() {
   }, []);
 
   const getPreview = async (): Promise<string> => {
-    const response = await window.electronAPI.system.pickImage();
-    if (!response.success || !response.data) return '';
-    return response.data;
+    try {
+      const response = await window.electronAPI.system.pickImage();
+      if (!response.success) {
+        toast.error(response.error ?? 'Erro ao selecionar imagem.');
+        return '';
+      }
+      return response.data ?? '';
+    } catch (error: unknown) {
+      toast.error(extractErrorMessage(error, 'Erro ao selecionar imagem.'));
+      return '';
+    }
   };
 
   return { previewSrc, setPreviewSrc, loadExistingImage, getPreview, encodeImage };

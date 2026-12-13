@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Chapter } from '@/features/libraryBrowser/types/chapter.interfaces';
 import { TieIn, ComicTieIn } from '@shared/types/tieIn.interfaces';
 import { useUIStore } from '../store/useUIStore';
@@ -10,6 +11,7 @@ import {
 import { useHistoryStore } from '../store/useHistoryStore';
 import useCollection from './useCollection';
 import { useCollectionStore } from '../store/useCollectionStore';
+import { extractErrorMessage, notifyIpcError } from '../utils/toast';
 
 export default function useAction() {
   const serie = useSerieStore((state) => state.serie) as Literatures | TieIn;
@@ -45,10 +47,14 @@ export default function useAction() {
 
       if (!response.success) {
         updateSerie('metadata.rating', originalRating || 0);
+        notifyIpcError(response, 'Falha ao atualizar avaliação.');
+        return;
       }
-    } catch (e) {
+      toast.success('Avaliação atualizada.');
+    } catch (e: unknown) {
       updateSerie('metadata.rating', originalRating || 0);
-      console.error('Falha em realizar ação');
+      console.error('Falha em realizar ação', e);
+      toast.error(extractErrorMessage(e, 'Falha ao atualizar avaliação.'));
     }
   };
 
@@ -102,6 +108,7 @@ export default function useAction() {
 
       if (!response.success) {
         updateChapter(selectedChapter.id, 'isRead', originalRead);
+        notifyIpcError(response, 'Falha ao atualizar status do capítulo.');
         return false;
       }
 
@@ -111,8 +118,9 @@ export default function useAction() {
         setRecentHistory(response.data.history);
       }
       return true;
-    } catch (e) {
+    } catch (e: unknown) {
       updateChapter(selectedChapter.id, 'isRead', originalRead);
+      toast.error(extractErrorMessage(e, 'Falha ao atualizar status do capítulo.'));
       return false;
     }
   };
@@ -180,19 +188,22 @@ export default function useAction() {
 
   const openTieIn = async (tieIn: ComicTieIn): Promise<void> => {
     setLoading(true);
+    try {
+      const response = await window.electronAPI.series.createTieIn(tieIn);
 
-    const response = await window.electronAPI.series.createTieIn(tieIn);
+      if (!response.success || !response.data) {
+        notifyIpcError(response, 'Falha ao abrir Tie-In.');
+        return;
+      }
 
-    if (!response.success) {
-      console.error(response.error);
-      return;
+      clearSerie();
+      const url = response.data;
+      navigate(url);
+    } catch (error: unknown) {
+      toast.error(extractErrorMessage(error, 'Falha ao abrir Tie-In.'));
+    } finally {
+      setLoading(false);
     }
-
-    clearSerie();
-    const url = response.data;
-
-    setLoading(false);
-    navigate(url!);
   };
 
   const favoriteSerie = async (isFav: boolean): Promise<void> => {
@@ -233,6 +244,7 @@ export default function useAction() {
 
       if (!response.success) {
         revert();
+        notifyIpcError(response, 'Falha ao marcar capítulos como lidos.');
         return false;
       }
 
@@ -241,9 +253,11 @@ export default function useAction() {
         setCollection(response.data.recents);
         setRecentHistory(response.data.history);
       }
+      toast.success('Capítulos marcados como lidos.');
       return true;
-    } catch {
+    } catch (error: unknown) {
       revert();
+      toast.error(extractErrorMessage(error, 'Falha ao marcar capítulos como lidos.'));
       return false;
     }
   };
@@ -276,6 +290,7 @@ export default function useAction() {
 
       if (!response.success) {
         revert();
+        notifyIpcError(response, 'Falha ao desmarcar capítulos lidos.');
         return false;
       }
 
@@ -284,9 +299,11 @@ export default function useAction() {
         setCollection(response.data.recents);
         setRecentHistory(response.data.history);
       }
+      toast.success('Capítulos marcados como não lidos.');
       return true;
-    } catch {
+    } catch (error: unknown) {
       revert();
+      toast.error(extractErrorMessage(error, 'Falha ao desmarcar capítulos lidos.'));
       return false;
     }
   };

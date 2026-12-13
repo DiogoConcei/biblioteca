@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { computeOrder } from '../utils/chapter';
@@ -13,6 +14,7 @@ import {
   FailedItem,
 } from '../types/upload.interfaces';
 import { useUploadStore } from '../store/uploadStore';
+import { extractErrorMessage } from '@/shared/utils/toast';
 import useExistingChapters from './useExistingChapters';
 
 interface Options {
@@ -145,6 +147,8 @@ export default function useChapterUploadForm(
   };
 
   const submit = handleSubmit(async (values) => {
+    const toastId = toast.loading('Enviando capítulos...');
+
     try {
       const payload: ChapterUploadPayload = {
         serieId: values.serieId,
@@ -158,15 +162,27 @@ export default function useChapterUploadForm(
       const res = await window.electronAPI.upload.uploadChapter(payload);
 
       if (!res.success || !res.data) {
-        throw new Error(res.error || 'Falha ao enviar os capítulos.');
+        const msg = res.error || 'Falha ao enviar os capítulos.';
+        toast.error(msg, { id: toastId });
+        setError('root.server', { message: msg });
+        return;
       }
 
       const { succeeded, failed } = res.data;
 
       if (failed.length === 0) {
+        toast.success(
+          `${succeeded.length} capítulo(s) adicionado(s) com sucesso.`,
+          { id: toastId },
+        );
         onSuccess();
         return;
       }
+
+      toast.warning(
+        `${succeeded.length} capítulo(s) enviado(s), ${failed.length} falharam.`,
+        { id: toastId },
+      );
 
       const remaining = getValues('chapters').filter(
         (c) => !succeeded.includes(c.sourcePath),
@@ -177,11 +193,11 @@ export default function useChapterUploadForm(
       setError('root.server', {
         message: `${failed.length} capítulo(s) falharam: ${failed.map((f: FailedItem) => f.reason).join('; ')}`,
       });
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Erro ao enviar capítulos:', error);
-      setError('root.server', {
-        message: error instanceof Error ? error.message : 'Falha ao enviar os capítulos.',
-      });
+      const msg = extractErrorMessage(error, 'Falha ao enviar os capítulos.');
+      toast.error(msg, { id: toastId });
+      setError('root.server', { message: msg });
     }
   });
 

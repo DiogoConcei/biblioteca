@@ -12,6 +12,7 @@ import {
   CheckCheck,
 } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import ChapterMenu from '../ChapterMenu/ChapterMenu';
 import ConfirmDialog from '@/shared/components/ConfirmDialog/ConfirmDialog';
 import useChapterActions from '@/shared/hooks/useChapterActions';
@@ -67,10 +68,12 @@ export default function ListChapterView({
     if (result.success) {
       await fetchSerie(chapterToDelete.serieName, literatureForm);
       setChapterToDelete(null);
+      toast.success('Capítulo excluído com sucesso.');
     } else {
-      setDeleteError(
-        result.error ?? 'Não foi possível excluir o capítulo. Tente novamente.',
-      );
+      const msg =
+        result.error ?? 'Não foi possível excluir o capítulo. Tente novamente.';
+      setDeleteError(msg);
+      toast.error(msg);
     }
 
     setIsDeleting(false);

@@ -1,6 +1,7 @@
 import '@/shared/styles/base.scss';
 
 import { HashRouter, Routes, Route } from 'react-router-dom';
+import { Toaster } from 'sonner';
 
 import Layout from './layout/AppLayout/Layout';
 import ErrorBoundary from '@/shared/providers/ErrorBoundary';
@@ -55,6 +56,20 @@ const App = () => {
         </Routes>
         <UploadChoice />
       </HashRouter>
+      <Toaster
+        theme="dark"
+        position="bottom-right"
+        richColors
+        closeButton
+        toastOptions={{
+          style: {
+            background: '#13151b',
+            color: '#fcf7f8',
+            border: '1px solid rgba(137, 99, 186, 0.35)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
+          },
+        }}
+      />
     </ErrorBoundary>
   );
 };
